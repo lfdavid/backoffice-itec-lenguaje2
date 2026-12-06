@@ -1,5 +1,6 @@
 package ar.edu.itec.controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import ar.edu.itec.model.entity.Student;
@@ -23,6 +24,18 @@ public class StudentController {
 
     public List<String> getLastSearchErrors() {
         return studentService.getLastSearchErrors();
+    }
+
+    public List<String> updateStudent(String dni, String name, String surname, String email, String phoneNumber) {
+        return studentService.updateStudent(dni, name, surname, email, phoneNumber);
+    }
+
+    public List<String> deactivateStudent(String dni) {
+        return studentService.deactivateStudent(dni);
+    }
+
+    public LocalDateTime getLastUpdatedAt(String dni) {
+        return studentService.getLastUpdatedAt(dni);
     }
 
     public String validateName(String name) {

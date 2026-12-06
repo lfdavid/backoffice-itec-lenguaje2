@@ -1,5 +1,6 @@
 package ar.edu.itec.service.impl;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -91,6 +92,90 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public List<String> getLastSearchErrors() {
         return lastSearchErrors;
+    }
+
+    @Override
+    public List<String> updateStudent(String dni, String name, String surname, String email, String phoneNumber) {
+        List<String> errors = new ArrayList<String>();
+        String normalizedDni = normalize(dni);
+
+        String dniError = validateDniForSearch(normalizedDni);
+        if (dniError != null) {
+            errors.add(dniError);
+            return errors;
+        }
+
+        Student student = studentRepository.findByDni(normalizedDni);
+        if (student == null) {
+            errors.add("Alumno no encontrado");
+            return errors;
+        }
+
+        String normalizedName = normalize(name);
+        String normalizedSurname = normalize(surname);
+        String normalizedEmail = normalize(email);
+        String normalizedPhone = normalize(phoneNumber);
+
+        String nameError = validateName(normalizedName);
+        if (nameError != null) {
+            errors.add(nameError);
+        }
+        String surnameError = validateSurname(normalizedSurname);
+        if (surnameError != null) {
+            errors.add(surnameError);
+        }
+        String emailError = validateEmail(normalizedEmail);
+        if (emailError != null) {
+            errors.add(emailError);
+        }
+        String phoneError = validatePhoneNumber(normalizedPhone);
+        if (phoneError != null) {
+            errors.add(phoneError);
+        }
+
+        if (!errors.isEmpty()) {
+            return errors;
+        }
+
+        student.setName(normalizedName);
+        student.setSurname(normalizedSurname);
+        student.setEmail(normalizedEmail);
+        student.setPhoneNumber(normalizedPhone);
+        // DNI no editable (identificador).
+        studentRepository.update(student);
+        studentRepository.setLastUpdatedAt(normalizedDni, LocalDateTime.now());
+        return errors;
+    }
+
+    @Override
+    public List<String> deactivateStudent(String dni) {
+        List<String> errors = new ArrayList<String>();
+        String normalizedDni = normalize(dni);
+
+        String dniError = validateDniForSearch(normalizedDni);
+        if (dniError != null) {
+            errors.add(dniError);
+            return errors;
+        }
+
+        Student student = studentRepository.findByDni(normalizedDni);
+        if (student == null) {
+            errors.add("Alumno no encontrado");
+            return errors;
+        }
+        if (!student.isActive()) {
+            errors.add("El alumno ya se encuentra inactivo.");
+            return errors;
+        }
+
+        student.setActive(false);
+        studentRepository.update(student);
+        return errors;
+    }
+
+    @Override
+    public LocalDateTime getLastUpdatedAt(String dni) {
+        return studentRepository.getLastUpdatedAt(normalize(dni));
     }
 
     @Override

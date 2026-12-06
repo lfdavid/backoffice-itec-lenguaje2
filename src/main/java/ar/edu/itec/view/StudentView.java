@@ -1,11 +1,15 @@
 package ar.edu.itec.view;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import ar.edu.itec.controller.StudentController;
 import ar.edu.itec.model.entity.Student;
 
 public class StudentView {
+
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     private final StudentController controller;
 
@@ -23,6 +27,8 @@ public class StudentView {
             System.out.println("==========================================");
             System.out.println("  1. Crear alumno");
             System.out.println("  2. Consultar alumno por DNI");
+            System.out.println("  3. Modificar alumno");
+            System.out.println("  4. Baja lógica de alumno");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -34,6 +40,12 @@ public class StudentView {
                     break;
                 case "2":
                     searchStudentByDni();
+                    break;
+                case "3":
+                    updateStudent();
+                    break;
+                case "4":
+                    deactivateStudent();
                     break;
                 case "0":
                     break;
@@ -110,31 +122,171 @@ public class StudentView {
 
             System.out.println();
             if (student == null) {
-                if (errors.isEmpty()) {
-                    System.out.println("  Alumno no encontrado");
-                } else {
-                    for (String error : errors) {
-                        if ("Alumno no encontrado".equals(error)) {
-                            System.out.println("  " + error);
-                        } else {
-                            System.out.println("  [ERROR] " + error);
-                        }
-                    }
-                }
+                printErrorsOrNotFound(errors);
                 ConsoleInput.pause();
                 return;
             }
 
-            System.out.println("  Datos del alumno");
-            System.out.println("  ----------------------------------------");
-            System.out.println("  Nombre: " + student.getName());
-            System.out.println("  Apellido: " + student.getSurname());
-            System.out.println("  DNI: " + student.getDni());
-            System.out.println("  Email: " + student.getEmail());
-            System.out.println("  Teléfono: " + student.getPhoneNumber());
-            System.out.println("  Estado: " + (student.isActive() ? "ACTIVO" : "INACTIVO"));
+            printStudentData(student);
             ConsoleInput.pause();
             return;
+        }
+    }
+
+    private void updateStudent() {
+        ConsoleInput.clearScreen();
+        printUpdateHeader();
+
+        Student student = askExistingStudentByDni();
+        if (student == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Datos actuales del alumno");
+        System.out.println("  ----------------------------------------");
+        printStudentDataLines(student);
+
+        System.out.println();
+        System.out.println("  Ingrese los nuevos datos (DNI no editable)");
+        String name = askName();
+        if (name == null) {
+            return;
+        }
+        String surname = askSurname();
+        if (surname == null) {
+            return;
+        }
+        String email = askEmail();
+        if (email == null) {
+            return;
+        }
+        String phone = askPhone();
+        if (phone == null) {
+            return;
+        }
+
+        String confirmation = ConsoleInput.readLine("  ¿Guardar cambios? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = controller.updateStudent(student.getDni(), name, surname, email, phone);
+        System.out.println();
+        if (errors.isEmpty()) {
+            Student updated = controller.findByDni(student.getDni());
+            LocalDateTime updatedAt = controller.getLastUpdatedAt(student.getDni());
+            System.out.println("  Alumno modificado correctamente.");
+            if (updated != null) {
+                printStudentDataLines(updated);
+            }
+            if (updatedAt != null) {
+                System.out.println("  Última modificación: " + updatedAt.format(DATE_TIME_FORMATTER));
+            }
+        } else {
+            System.out.println("  No se pudo modificar el alumno:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
+    private void deactivateStudent() {
+        ConsoleInput.clearScreen();
+        printDeactivateHeader();
+
+        Student student = askExistingStudentByDni();
+        if (student == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Datos del alumno");
+        System.out.println("  ----------------------------------------");
+        printStudentDataLines(student);
+
+        if (!student.isActive()) {
+            System.out.println();
+            System.out.println("  [ERROR] El alumno ya se encuentra inactivo.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        String confirmation = ConsoleInput.readLine("  ¿Confirma la baja lógica? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = controller.deactivateStudent(student.getDni());
+        System.out.println();
+        if (errors.isEmpty()) {
+            System.out.println("  Alumno dado de baja correctamente.");
+            System.out.println("  Estado: INACTIVO");
+            System.out.println("  El alumno no podrá realizar nuevas inscripciones.");
+        } else {
+            System.out.println("  No se pudo dar de baja al alumno:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
+    private Student askExistingStudentByDni() {
+        while (true) {
+            String dni = ConsoleInput.readLine("  DNI: ").trim();
+            if (isCancel(dni)) {
+                showCancelMessage();
+                return null;
+            }
+
+            String validationError = controller.validateDniForSearch(dni);
+            if (validationError != null) {
+                showInputError(validationError);
+                continue;
+            }
+
+            Student student = controller.findByDni(dni);
+            List<String> errors = controller.getLastSearchErrors();
+            if (student == null) {
+                System.out.println();
+                printErrorsOrNotFound(errors);
+                ConsoleInput.pause();
+                return null;
+            }
+            return student;
+        }
+    }
+
+    private void printStudentData(Student student) {
+        System.out.println("  Datos del alumno");
+        System.out.println("  ----------------------------------------");
+        printStudentDataLines(student);
+    }
+
+    private void printStudentDataLines(Student student) {
+        System.out.println("  Nombre: " + student.getName());
+        System.out.println("  Apellido: " + student.getSurname());
+        System.out.println("  DNI: " + student.getDni());
+        System.out.println("  Email: " + student.getEmail());
+        System.out.println("  Teléfono: " + student.getPhoneNumber());
+        System.out.println("  Estado: " + (student.isActive() ? "ACTIVO" : "INACTIVO"));
+    }
+
+    private void printErrorsOrNotFound(List<String> errors) {
+        if (errors.isEmpty()) {
+            System.out.println("  Alumno no encontrado");
+        } else {
+            for (String error : errors) {
+                if ("Alumno no encontrado".equals(error)) {
+                    System.out.println("  " + error);
+                } else {
+                    System.out.println("  [ERROR] " + error);
+                }
+            }
         }
     }
 
@@ -234,8 +386,28 @@ public class StudentView {
         System.out.println("  (Ingrese 0 para cancelar)");
     }
 
+    private void printUpdateHeader() {
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|          MODIFICAR ALUMNO              |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 para cancelar)");
+    }
+
+    private void printDeactivateHeader() {
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|        BAJA LÓGICA DE ALUMNO           |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 para cancelar)");
+    }
+
     private boolean isCancel(String value) {
         return "0".equals(value == null ? "" : value.trim());
+    }
+
+    private boolean isConfirmed(String value) {
+        return "S".equalsIgnoreCase(value == null ? "" : value.trim());
     }
 
     private void showInputError(String message) {
