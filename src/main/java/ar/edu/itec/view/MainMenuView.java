@@ -47,7 +47,11 @@ public class MainMenuView {
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
             option = readOption("  Seleccione una opción: ");
-            handlePlaceholderOption(option, 7);
+            if (option == 1) {
+                studentView.showMenu();
+            } else {
+                handlePlaceholderOption(option, 7);
+            }
         } while (option != 0);
         showSessionClosed();
     }
@@ -141,11 +145,7 @@ public class MainMenuView {
         if (option == 0) {
             return;
         }
-        if (option == 1) {
-            studentView.showMenu();
-            return;
-        }
-        if (option >= 2 && option <= maxOption) {
+        if (option >= 1 && option <= maxOption) {
             System.out.println();
             System.out.println("  Funcionalidad en desarrollo.");
         } else {
