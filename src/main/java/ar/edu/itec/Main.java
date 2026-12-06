@@ -1,11 +1,77 @@
 package ar.edu.itec;
 
+import ar.edu.itec.controller.AuthController;
+import ar.edu.itec.model.entity.User;
+import ar.edu.itec.repository.UserRepository;
+import ar.edu.itec.repository.impl.UserRepositoryImpl;
+import ar.edu.itec.service.AuthService;
+import ar.edu.itec.service.impl.AuthServiceImpl;
+import ar.edu.itec.view.AuthView;
+import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.MainMenuView;
 
 public class Main {
 
     public static void main(String[] args) {
+        // Limpia la pantalla visible al iniciar (oculta ruido del comando de lanzamiento).
+        ConsoleInput.clearScreen();
+
+        // Cableado manual (inyección por constructor)
+        UserRepository userRepository = new UserRepositoryImpl();
+        AuthService authService = new AuthServiceImpl(userRepository);
+        AuthController authController = new AuthController(authService);
+        AuthView authView = new AuthView();
         MainMenuView mainMenuView = new MainMenuView();
-        mainMenuView.show();
+
+        boolean running = true;
+        while (running) {
+            String option = authView.showLoginMenu();
+            switch (option.trim()) {
+                case "1":
+                    handleLogin(authController, authView, mainMenuView);
+                    break;
+                case "0":
+                    authView.showGoodbye();
+                    running = false;
+                    break;
+                default:
+                    authView.showError("Opción inválida.");
+                    ConsoleInput.pause();
+            }
+        }
+    }
+
+    private static void handleLogin(AuthController authController, AuthView authView, MainMenuView mainMenuView) {
+        String username = authView.askUsername();
+        String password = authView.askPassword();
+
+        // Validación de campos obligatorios antes de procesar.
+        if (isBlank(username) || isBlank(password)) {
+            authView.showError("Usuario y contraseña son obligatorios.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        User user = authController.login(username, password);
+        if (user == null) {
+            String error = authController.getLastError();
+            if (AuthServiceImpl.ERROR_INACTIVE_USER.equals(error)) {
+                authView.showError("Usuario inactivo o sin permisos");
+            } else {
+                // Mensaje genérico: no revela si falló usuario o contraseña.
+                authView.showError("Credenciales inválidas. Verifique los datos ingresados.");
+            }
+            ConsoleInput.pause();
+            return;
+        }
+
+        authView.showWelcome(user);
+        ConsoleInput.pause();
+        mainMenuView.show(user); // RBAC: menú según rol (determinado por el usuario autenticado)
+        authController.logout();
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }
