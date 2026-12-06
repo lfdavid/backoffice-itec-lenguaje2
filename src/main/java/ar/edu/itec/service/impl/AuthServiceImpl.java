@@ -17,7 +17,6 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    private User activeSession;
     private String lastError;
 
     public AuthServiceImpl(UserRepository userRepository) {
@@ -40,7 +39,6 @@ public class AuthServiceImpl implements AuthService {
             return null;
         }
 
-        activeSession = user;
         return user;
     }
 
@@ -51,7 +49,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void closeSession() {
-        activeSession = null;
+        // No hay estado de sesión en memoria que mantener en este servicio.
     }
 
     /**
