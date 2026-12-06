@@ -5,6 +5,12 @@ import ar.edu.itec.model.enums.Role;
 
 public class MainMenuView {
 
+    private final StudentView studentView;
+
+    public MainMenuView(StudentView studentView) {
+        this.studentView = studentView;
+    }
+
     /** Muestra el menú filtrado por rol (RBAC). */
     public void show(User user) {
         Role role = user.getRole();
@@ -135,7 +141,11 @@ public class MainMenuView {
         if (option == 0) {
             return;
         }
-        if (option >= 1 && option <= maxOption) {
+        if (option == 1) {
+            studentView.showMenu();
+            return;
+        }
+        if (option >= 2 && option <= maxOption) {
             System.out.println();
             System.out.println("  Funcionalidad en desarrollo.");
         } else {

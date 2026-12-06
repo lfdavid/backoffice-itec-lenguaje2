@@ -1,14 +1,20 @@
 package ar.edu.itec;
 
 import ar.edu.itec.controller.AuthController;
+import ar.edu.itec.controller.StudentController;
 import ar.edu.itec.model.entity.User;
+import ar.edu.itec.repository.StudentRepository;
 import ar.edu.itec.repository.UserRepository;
+import ar.edu.itec.repository.impl.StudentRepositoryImpl;
 import ar.edu.itec.repository.impl.UserRepositoryImpl;
 import ar.edu.itec.service.AuthService;
+import ar.edu.itec.service.StudentService;
 import ar.edu.itec.service.impl.AuthServiceImpl;
+import ar.edu.itec.service.impl.StudentServiceImpl;
 import ar.edu.itec.view.AuthView;
 import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.MainMenuView;
+import ar.edu.itec.view.StudentView;
 
 public class Main {
 
@@ -20,8 +26,14 @@ public class Main {
         UserRepository userRepository = new UserRepositoryImpl();
         AuthService authService = new AuthServiceImpl(userRepository);
         AuthController authController = new AuthController(authService);
+
+        StudentRepository studentRepository = new StudentRepositoryImpl();
+        StudentService studentService = new StudentServiceImpl(studentRepository);
+        StudentController studentController = new StudentController(studentService);
+        StudentView studentView = new StudentView(studentController);
+
         AuthView authView = new AuthView();
-        MainMenuView mainMenuView = new MainMenuView();
+        MainMenuView mainMenuView = new MainMenuView(studentView);
 
         boolean running = true;
         while (running) {
