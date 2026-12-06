@@ -1,20 +1,27 @@
 package ar.edu.itec.view;
 
+import ar.edu.itec.controller.AuthController;
 import ar.edu.itec.model.entity.User;
 import ar.edu.itec.model.enums.Role;
 
 public class MainMenuView {
 
+    private final AuthController authController;
     private final StudentView studentView;
+    private final ProfessorView professorView;
 
-    public MainMenuView(StudentView studentView) {
+    public MainMenuView(AuthController authController, StudentView studentView, ProfessorView professorView) {
+        this.authController = authController;
         this.studentView = studentView;
+        this.professorView = professorView;
     }
 
-    /** Muestra el menú filtrado por rol (RBAC). */
     public void show(User user) {
-        Role role = user.getRole();
-        switch (role) {
+        if (user == null || user.getRole() == null) {
+            return;
+        }
+
+        switch (user.getRole()) {
             case ADMIN:
                 showAdminMenu(user);
                 break;
@@ -25,148 +32,181 @@ public class MainMenuView {
                 showStudentMenu(user);
                 break;
             default:
-                System.out.println();
-                System.out.println("  [ERROR] Rol sin menú asociado.");
-                ConsoleInput.pause();
+                showNoAccessMessage();
         }
     }
 
     private void showAdminMenu(User user) {
-        int option;
+        String option;
         do {
             ConsoleInput.clearScreen();
-            printHeader("MENU ADMINISTRADOR", user);
+            printMenuHeader("MENÚ ADMINISTRATIVO");
+            printUserLine(user);
+            System.out.println("------------------------------------------");
             System.out.println("  1. Gestión de Alumnos");
             System.out.println("  2. Gestión de Profesores");
             System.out.println("  3. Gestión de Materias");
-            System.out.println("  4. Comisiones e Inscripciones");
-            System.out.println("  5. Notas");
-            System.out.println("  6. Asistencias");
-            System.out.println("  7. Gestión de Carreras");
+            System.out.println("  4. Gestión de Carreras");
+            System.out.println("  5. Gestión de Inscripciones");
+            System.out.println("  6. Gestión de Comisiones");
             System.out.println("------------------------------------------");
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
-            option = readOption("  Seleccione una opción: ");
-            if (option == 1) {
-                studentView.showMenu();
-            } else {
-                handlePlaceholderOption(option, 7);
+            option = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+
+            switch (option) {
+                case "1":
+                    studentView.showMenu();
+                    break;
+                case "2":
+                    professorView.showMenu();
+                    break;
+                case "3":
+                case "4":
+                case "5":
+                case "6":
+                    showComingSoon();
+                    break;
+                case "0":
+                    confirmLogout();
+                    break;
+                default:
+                    showInvalidOption();
             }
-        } while (option != 0);
-        showSessionClosed();
+        } while (!"0".equals(option));
     }
 
     private void showProfessorMenu(User user) {
-        int option;
+        String option;
         do {
             ConsoleInput.clearScreen();
-            printHeader("MENU DOCENTE", user);
-            System.out.println("  1. Notas");
-            System.out.println("  2. Asistencias");
+            printMenuHeader("MENÚ DOCENTE");
+            printUserLine(user);
+            System.out.println("------------------------------------------");
+            System.out.println("  1. Ver mis materias");
+            System.out.println("  2. Ver alumnos inscriptos");
             System.out.println("------------------------------------------");
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
-            option = readOption("  Seleccione una opción: ");
-            handlePlaceholderOption(option, 2);
-        } while (option != 0);
-        showSessionClosed();
+            option = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+
+            switch (option) {
+                case "1":
+                case "2":
+                    showComingSoon();
+                    break;
+                case "0":
+                    confirmLogout();
+                    break;
+                default:
+                    showInvalidOption();
+            }
+        } while (!"0".equals(option));
     }
 
     private void showStudentMenu(User user) {
-        int option;
+        String option;
         do {
             ConsoleInput.clearScreen();
-            printHeader("MENU ALUMNO", user);
-            System.out.println("  1. Consultar mis datos");
+            printMenuHeader("MENÚ ALUMNO");
+            printUserLine(user);
+            System.out.println("------------------------------------------");
+            System.out.println("  1. Ver mis inscripciones");
+            System.out.println("  2. Inscribirme a materia");
             System.out.println("------------------------------------------");
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
-            option = readOption("  Seleccione una opción: ");
-            handlePlaceholderOption(option, 1);
-        } while (option != 0);
-        showSessionClosed();
+            option = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+
+            switch (option) {
+                case "1":
+                case "2":
+                    showComingSoon();
+                    break;
+                case "0":
+                    confirmLogout();
+                    break;
+                default:
+                    showInvalidOption();
+            }
+        } while (!"0".equals(option));
     }
 
-    private void printHeader(String title, User user) {
+    private void printMenuHeader(String title) {
         System.out.println("==========================================");
         System.out.println("|         BACKOFFICE ITEC N°1            |");
-        System.out.println("|        " + centerTitle(title, 30) +     "|");
+        System.out.println("|" + center(title, 40) + "|");
         System.out.println("==========================================");
-        System.out.println("  Usuario: " + formatName(user));
-        System.out.println("  Rol: " + formatRole(user.getRole()));
-        System.out.println("------------------------------------------");
     }
 
-    private String centerTitle(String title, int width) {
-        if (title == null) {
-            title = "";
-        }
-        if (title.length() >= width) {
-            return title.substring(0, width);
-        }
-        int totalPadding = width - title.length();
-        int leftPadding = totalPadding / 2;
-        int rightPadding = totalPadding - leftPadding;
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < leftPadding; i++) {
-            sb.append(' ');
-        }
-        sb.append(title);
-        for (int i = 0; i < rightPadding; i++) {
-            sb.append(' ');
-        }
-        return sb.toString();
+    private void printUserLine(User user) {
+        String fullName = safe(user.getPerson() != null ? user.getPerson().getName() : "") + " "
+                + safe(user.getPerson() != null ? user.getPerson().getSurname() : "");
+        System.out.println("  Usuario : " + fullName.trim());
+        System.out.println("  Rol     : " + roleLabel(user.getRole()));
     }
 
-    private String formatName(User user) {
-        if (user.getPerson() != null) {
-            return user.getPerson().getName() + " " + user.getPerson().getSurname();
-        }
-        return user.getUsername();
-    }
-
-    private String formatRole(Role role) {
+    private String roleLabel(Role role) {
         if (role == null) {
-            return "Sin rol";
+            return "";
         }
         switch (role) {
             case ADMIN:
-                return "Administrador";
+                return "Administrativo";
             case PROFESSOR:
                 return "Docente";
             case STUDENT:
                 return "Alumno";
             default:
-                return "Sin rol";
+                return role.name();
         }
     }
 
-    private void handlePlaceholderOption(int option, int maxOption) {
-        if (option == 0) {
-            return;
-        }
-        if (option >= 1 && option <= maxOption) {
-            System.out.println();
-            System.out.println("  Funcionalidad en desarrollo.");
-        } else {
-            System.out.println();
-            System.out.println("  [ERROR] Opción inválida.");
-        }
-        ConsoleInput.pause();
+    private String safe(String value) {
+        return value == null ? "" : value.trim();
     }
 
-    private void showSessionClosed() {
+    private String center(String text, int width) {
+        String safeText = text == null ? "" : text;
+        if (safeText.length() >= width) {
+            return safeText.substring(0, width);
+        }
+        int totalPadding = width - safeText.length();
+        int left = totalPadding / 2;
+        int right = totalPadding - left;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < left; i++) {
+            sb.append(' ');
+        }
+        sb.append(safeText);
+        for (int i = 0; i < right; i++) {
+            sb.append(' ');
+        }
+        return sb.toString();
+    }
+
+    private void showComingSoon() {
         System.out.println();
-        System.out.println("  Sesión cerrada.");
+        System.out.println("  [INFO] Esta opción estará disponible próximamente.");
         ConsoleInput.pause();
     }
 
-    /** Lee un numero de opcion; si no es numerico devuelve -1. */
-    private int readOption(String message) {
-        try {
-            return Integer.parseInt(ConsoleInput.readLine(message).trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+    private void showInvalidOption() {
+        System.out.println();
+        System.out.println("  [ERROR] Opción inválida. Intente nuevamente.");
+        ConsoleInput.pause();
+    }
+
+    private void showNoAccessMessage() {
+        System.out.println();
+        System.out.println("  [ERROR] No tiene permisos para acceder a este menú.");
+        ConsoleInput.pause();
+    }
+
+    private void confirmLogout() {
+        authController.logout();
+        System.out.println();
+        System.out.println("  Sesión cerrada. Hasta luego.");
+        ConsoleInput.pause();
     }
 }

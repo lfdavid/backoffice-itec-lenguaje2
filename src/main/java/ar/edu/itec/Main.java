@@ -1,19 +1,27 @@
 package ar.edu.itec;
 
 import ar.edu.itec.controller.AuthController;
+import ar.edu.itec.controller.ProfessorController;
 import ar.edu.itec.controller.StudentController;
 import ar.edu.itec.model.entity.User;
+import ar.edu.itec.repository.ProfessorRepository;
 import ar.edu.itec.repository.StudentRepository;
+import ar.edu.itec.repository.SubjectRepository;
 import ar.edu.itec.repository.UserRepository;
+import ar.edu.itec.repository.impl.ProfessorRepositoryImpl;
 import ar.edu.itec.repository.impl.StudentRepositoryImpl;
+import ar.edu.itec.repository.impl.SubjectRepositoryImpl;
 import ar.edu.itec.repository.impl.UserRepositoryImpl;
 import ar.edu.itec.service.AuthService;
+import ar.edu.itec.service.ProfessorService;
 import ar.edu.itec.service.StudentService;
 import ar.edu.itec.service.impl.AuthServiceImpl;
+import ar.edu.itec.service.impl.ProfessorServiceImpl;
 import ar.edu.itec.service.impl.StudentServiceImpl;
 import ar.edu.itec.view.AuthView;
 import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.MainMenuView;
+import ar.edu.itec.view.ProfessorView;
 import ar.edu.itec.view.StudentView;
 
 public class Main {
@@ -32,8 +40,14 @@ public class Main {
         StudentController studentController = new StudentController(studentService);
         StudentView studentView = new StudentView(studentController);
 
+        ProfessorRepository professorRepository = new ProfessorRepositoryImpl();
+        SubjectRepository subjectRepository = new SubjectRepositoryImpl();
+        ProfessorService professorService = new ProfessorServiceImpl(professorRepository, subjectRepository);
+        ProfessorController professorController = new ProfessorController(professorService);
+        ProfessorView professorView = new ProfessorView(professorController);
+
         AuthView authView = new AuthView();
-        MainMenuView mainMenuView = new MainMenuView(studentView);
+        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView);
 
         boolean running = true;
         while (running) {
