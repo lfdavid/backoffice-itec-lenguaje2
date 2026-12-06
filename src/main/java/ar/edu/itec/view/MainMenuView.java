@@ -5,6 +5,12 @@ import ar.edu.itec.model.enums.Role;
 
 public class MainMenuView {
 
+    private final StudentView studentView;
+
+    public MainMenuView(StudentView studentView) {
+        this.studentView = studentView;
+    }
+
     /** Muestra el menú filtrado por rol (RBAC). */
     public void show(User user) {
         Role role = user.getRole();
@@ -41,7 +47,11 @@ public class MainMenuView {
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
             option = readOption("  Seleccione una opción: ");
-            handlePlaceholderOption(option, 7);
+            if (option == 1) {
+                studentView.showMenu();
+            } else {
+                handlePlaceholderOption(option, 7);
+            }
         } while (option != 0);
         showSessionClosed();
     }
