@@ -24,4 +24,32 @@ public class StudentController {
     public List<String> getLastSearchErrors() {
         return studentService.getLastSearchErrors();
     }
+
+    public String validateName(String name) {
+        return studentService.validateName(name);
+    }
+
+    public String validateSurname(String surname) {
+        return studentService.validateSurname(surname);
+    }
+
+    public String validateDni(String dni) {
+        return studentService.validateDni(dni);
+    }
+
+    public String validateEmail(String email) {
+        return studentService.validateEmail(email);
+    }
+
+    public String validatePhoneNumber(String phoneNumber) {
+        return studentService.validatePhoneNumber(phoneNumber);
+    }
+
+    public String validateDniForSearch(String dni) {
+        return studentService.validateDniForSearch(dni);
+    }
+
+    public boolean existsByDni(String dni) {
+        return studentService.existsByDni(dni);
+    }
 }

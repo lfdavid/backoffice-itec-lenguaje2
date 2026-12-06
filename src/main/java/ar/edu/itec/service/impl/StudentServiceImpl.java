@@ -13,6 +13,7 @@ public class StudentServiceImpl implements StudentService {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Pattern DNI_PATTERN = Pattern.compile("^\\d{7,8}$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\d{7,15}$");
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$");
 
     private final StudentRepository studentRepository;
     private List<String> lastSearchErrors = new ArrayList<String>();
@@ -31,34 +32,31 @@ public class StudentServiceImpl implements StudentService {
 
         List<String> errors = new ArrayList<String>();
 
-        if (normalizedName == null) {
-            errors.add("Nombre es obligatorio.");
-        }
-        if (normalizedSurname == null) {
-            errors.add("Apellido es obligatorio.");
+        String nameError = validateName(normalizedName);
+        if (nameError != null) {
+            errors.add(nameError);
         }
 
-        if (normalizedDni == null) {
-            errors.add("DNI es obligatorio.");
-        } else if (!DNI_PATTERN.matcher(normalizedDni).matches()) {
-            errors.add("DNI inválido (debe contener solo dígitos, entre 7 y 8 caracteres).");
+        String surnameError = validateSurname(normalizedSurname);
+        if (surnameError != null) {
+            errors.add(surnameError);
         }
 
-        if (normalizedEmail == null) {
-            errors.add("Email es obligatorio.");
-        } else if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
-            errors.add("Email con formato inválido.");
-        }
-
-        if (normalizedPhone == null) {
-            errors.add("Teléfono es obligatorio.");
-        } else if (!PHONE_PATTERN.matcher(normalizedPhone).matches()) {
-            errors.add("Teléfono inválido (debe contener solo dígitos, entre 7 y 15 caracteres).");
-        }
-
-        if (normalizedDni != null && DNI_PATTERN.matcher(normalizedDni).matches()
-                && studentRepository.existsByDni(normalizedDni)) {
+        String dniError = validateDni(normalizedDni);
+        if (dniError != null) {
+            errors.add(dniError);
+        } else if (studentRepository.existsByDni(normalizedDni)) {
             errors.add("DNI ya registrado");
+        }
+
+        String emailError = validateEmail(normalizedEmail);
+        if (emailError != null) {
+            errors.add(emailError);
+        }
+
+        String phoneError = validatePhoneNumber(normalizedPhone);
+        if (phoneError != null) {
+            errors.add(phoneError);
         }
 
         if (!errors.isEmpty()) {
@@ -76,12 +74,9 @@ public class StudentServiceImpl implements StudentService {
         lastSearchErrors = new ArrayList<String>();
         String normalizedDni = normalize(dni);
 
-        if (normalizedDni == null) {
-            lastSearchErrors.add("DNI es obligatorio.");
-            return null;
-        }
-        if (!DNI_PATTERN.matcher(normalizedDni).matches()) {
-            lastSearchErrors.add("DNI inválido (debe contener solo dígitos, entre 7 y 8 caracteres).");
+        String dniError = validateDniForSearch(normalizedDni);
+        if (dniError != null) {
+            lastSearchErrors.add(dniError);
             return null;
         }
 
@@ -96,6 +91,77 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public List<String> getLastSearchErrors() {
         return lastSearchErrors;
+    }
+
+    @Override
+    public String validateName(String name) {
+        String normalized = normalize(name);
+        if (normalized == null) {
+            return "Nombre es obligatorio.";
+        }
+        if (!NAME_PATTERN.matcher(normalized).matches()) {
+            return "Nombre inválido (solo letras y espacios).";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateSurname(String surname) {
+        String normalized = normalize(surname);
+        if (normalized == null) {
+            return "Apellido es obligatorio.";
+        }
+        if (!NAME_PATTERN.matcher(normalized).matches()) {
+            return "Apellido inválido (solo letras y espacios).";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateDni(String dni) {
+        String normalized = normalize(dni);
+        if (normalized == null) {
+            return "DNI es obligatorio.";
+        }
+        if (!DNI_PATTERN.matcher(normalized).matches()) {
+            return "DNI inválido (debe contener solo dígitos, entre 7 y 8 caracteres).";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateEmail(String email) {
+        String normalized = normalize(email);
+        if (normalized == null) {
+            return "Email es obligatorio.";
+        }
+        if (!EMAIL_PATTERN.matcher(normalized).matches()) {
+            return "Email con formato inválido.";
+        }
+        return null;
+    }
+
+    @Override
+    public String validatePhoneNumber(String phoneNumber) {
+        String normalized = normalize(phoneNumber);
+        if (normalized == null) {
+            return "Teléfono es obligatorio.";
+        }
+        if (!PHONE_PATTERN.matcher(normalized).matches()) {
+            return "Teléfono inválido (debe contener solo dígitos, entre 7 y 15 caracteres).";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateDniForSearch(String dni) {
+        return validateDni(dni);
+    }
+
+    @Override
+    public boolean existsByDni(String dni) {
+        String normalized = normalize(dni);
+        return normalized != null && studentRepository.existsByDni(normalized);
     }
 
     private String normalize(String value) {
