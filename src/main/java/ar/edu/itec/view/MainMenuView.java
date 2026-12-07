@@ -9,11 +9,14 @@ public class MainMenuView {
     private final AuthController authController;
     private final StudentView studentView;
     private final ProfessorView professorView;
+    private final SubjectView subjectView;
 
-    public MainMenuView(AuthController authController, StudentView studentView, ProfessorView professorView) {
+    public MainMenuView(AuthController authController, StudentView studentView, ProfessorView professorView,
+            SubjectView subjectView) {
         this.authController = authController;
         this.studentView = studentView;
         this.professorView = professorView;
+        this.subjectView = subjectView;
     }
 
     public void show(User user) {
@@ -62,6 +65,8 @@ public class MainMenuView {
                     professorView.showMenu();
                     break;
                 case "3":
+                    subjectView.showMenu();
+                    break;
                 case "4":
                 case "5":
                 case "6":

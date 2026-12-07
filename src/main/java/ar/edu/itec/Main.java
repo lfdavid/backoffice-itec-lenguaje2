@@ -3,6 +3,7 @@ package ar.edu.itec;
 import ar.edu.itec.controller.AuthController;
 import ar.edu.itec.controller.ProfessorController;
 import ar.edu.itec.controller.StudentController;
+import ar.edu.itec.controller.SubjectController;
 import ar.edu.itec.model.entity.User;
 import ar.edu.itec.repository.ProfessorRepository;
 import ar.edu.itec.repository.StudentRepository;
@@ -15,14 +16,17 @@ import ar.edu.itec.repository.impl.UserRepositoryImpl;
 import ar.edu.itec.service.AuthService;
 import ar.edu.itec.service.ProfessorService;
 import ar.edu.itec.service.StudentService;
+import ar.edu.itec.service.SubjectService;
 import ar.edu.itec.service.impl.AuthServiceImpl;
 import ar.edu.itec.service.impl.ProfessorServiceImpl;
 import ar.edu.itec.service.impl.StudentServiceImpl;
+import ar.edu.itec.service.impl.SubjectServiceImpl;
 import ar.edu.itec.view.AuthView;
 import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.MainMenuView;
 import ar.edu.itec.view.ProfessorView;
 import ar.edu.itec.view.StudentView;
+import ar.edu.itec.view.SubjectView;
 
 public class Main {
 
@@ -46,8 +50,12 @@ public class Main {
         ProfessorController professorController = new ProfessorController(professorService);
         ProfessorView professorView = new ProfessorView(professorController);
 
+        SubjectService subjectService = new SubjectServiceImpl(subjectRepository);
+        SubjectController subjectController = new SubjectController(subjectService);
+        SubjectView subjectView = new SubjectView(subjectController);
+
         AuthView authView = new AuthView();
-        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView);
+        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView, subjectView);
 
         boolean running = true;
         while (running) {
