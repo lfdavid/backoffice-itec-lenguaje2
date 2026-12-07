@@ -22,9 +22,10 @@ public class SubjectView {
             System.out.println("|         GESTIÓN DE MATERIAS            |");
             System.out.println("==========================================");
             System.out.println("  1. Crear materia");
-            System.out.println("  2. Modificar materia");
-            System.out.println("  3. Baja lógica de materia");
-            System.out.println("  4. Definir correlativa");
+            System.out.println("  2. Listar materias");
+            System.out.println("  3. Modificar materia");
+            System.out.println("  4. Baja lógica de materia");
+            System.out.println("  5. Definir correlativa");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -35,12 +36,15 @@ public class SubjectView {
                     createSubject();
                     break;
                 case "2":
-                    updateSubject();
+                    listSubjects();
                     break;
                 case "3":
-                    deactivateSubject();
+                    updateSubject();
                     break;
                 case "4":
+                    deactivateSubject();
+                    break;
+                case "5":
                     addPrerequisite();
                     break;
                 case "0":
@@ -80,11 +84,29 @@ public class SubjectView {
         ConsoleInput.pause();
     }
 
+    private void listSubjects() {
+        ConsoleInput.clearScreen();
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|           LISTADO DE MATERIAS          |");
+        System.out.println("==========================================");
+
+        List<Subject> subjects = controller.findAll();
+        if (subjects.isEmpty()) {
+            System.out.println("  No hay materias cargadas.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        printSubjectList(subjects, true);
+        ConsoleInput.pause();
+    }
+
     private void updateSubject() {
         ConsoleInput.clearScreen();
         printUpdateHeader();
 
-        Subject subject = askExistingSubjectByCode();
+        Subject subject = selectSubjectFromList("Seleccione la materia a modificar:", false);
         if (subject == null) {
             return;
         }
@@ -132,7 +154,7 @@ public class SubjectView {
         ConsoleInput.clearScreen();
         printDeactivateHeader();
 
-        Subject subject = askExistingSubjectByCode();
+        Subject subject = selectSubjectFromList("Seleccione la materia a dar de baja:", true);
         if (subject == null) {
             return;
         }
@@ -172,8 +194,12 @@ public class SubjectView {
     private void addPrerequisite() {
         ConsoleInput.clearScreen();
         printPrerequisiteHeader();
+        System.out.println("  La materia seleccionada en segundo lugar será");
+        System.out.println("  correlativa (prerrequisito) de la primera.");
+        System.out.println();
 
-        Subject subject = askExistingSubjectByCode("  Código de materia: ");
+        Subject subject = selectSubjectFromList(
+                "Seleccione la MATERIA (a la que le querés asignar una correlativa):", true);
         if (subject == null) {
             return;
         }
@@ -184,15 +210,26 @@ public class SubjectView {
         printSubjectDataLines(subject);
         System.out.println();
 
-        String prerequisiteCode = askCode("  Código de correlativa: ");
-        if (prerequisiteCode == null) {
+        Subject prerequisite = selectSubjectFromList(
+                "Seleccione la CORRELATIVA (materia que se debe tener antes):", true, subject.getCode());
+        if (prerequisite == null) {
             return;
         }
 
-        List<String> errors = controller.addPrerequisite(subject.getCode(), prerequisiteCode);
+        System.out.println();
+        System.out.println("  Se registrará: [" + prerequisite.getCode() + " - " + prerequisite.getName()
+                + "] como correlativa de [" + subject.getCode() + " - " + subject.getName() + "]");
+        String confirmation = ConsoleInput.readLine("  ¿Confirmar? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = controller.addPrerequisite(subject.getCode(), prerequisite.getCode());
         System.out.println();
         if (errors.isEmpty()) {
             System.out.println("  Correlativa registrada correctamente.");
+            System.out.println("  " + prerequisite.getCode() + " es correlativa de " + subject.getCode() + ".");
         } else {
             System.out.println("  No se pudo registrar la correlativa:");
             for (String error : errors) {
@@ -338,6 +375,83 @@ public class SubjectView {
         System.out.println("  Código: " + subject.getCode());
         System.out.println("  Nombre: " + subject.getName());
         System.out.println("  Estado: " + (subject.isActive() ? "ACTIVA" : "INACTIVA"));
+        List<String> prereqs = subject.getPrerequisiteCodes();
+        if (prereqs == null || prereqs.isEmpty()) {
+            System.out.println("  Correlativas: (sin correlativas)");
+        } else {
+            System.out.println("  Correlativas: " + String.join(", ", prereqs));
+        }
+    }
+
+    private Subject selectSubjectFromList(String prompt, boolean onlyActive) {
+        return selectSubjectFromList(prompt, onlyActive, null);
+    }
+
+    private Subject selectSubjectFromList(String prompt, boolean onlyActive, String excludeCode) {
+        List<Subject> all = controller.findAll();
+        List<Subject> subjects = new java.util.ArrayList<Subject>();
+        for (Subject subject : all) {
+            if (onlyActive && !subject.isActive()) {
+                continue;
+            }
+            if (excludeCode != null && excludeCode.equalsIgnoreCase(subject.getCode())) {
+                continue;
+            }
+            subjects.add(subject);
+        }
+
+        if (subjects.isEmpty()) {
+            System.out.println();
+            if (onlyActive) {
+                System.out.println("  No hay materias ACTIVAS disponibles para seleccionar.");
+            } else {
+                System.out.println("  No hay materias cargadas.");
+            }
+            ConsoleInput.pause();
+            return null;
+        }
+
+        System.out.println("  " + prompt);
+        System.out.println("  ----------------------------------------");
+        printSubjectList(subjects, false);
+        System.out.println("  0. Cancelar");
+
+        while (true) {
+            String input = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+            if (isCancel(input)) {
+                showCancelMessage();
+                return null;
+            }
+            int index;
+            try {
+                index = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                showInputError("Opción inválida. Ingrese un número de la lista.");
+                continue;
+            }
+            if (index < 1 || index > subjects.size()) {
+                showInputError("Opción inválida. Ingrese un número de la lista.");
+                continue;
+            }
+            return subjects.get(index - 1);
+        }
+    }
+
+    private void printSubjectList(List<Subject> subjects, boolean showCorrelatives) {
+        for (int i = 0; i < subjects.size(); i++) {
+            Subject subject = subjects.get(i);
+            String line = "  " + (i + 1) + ". " + subject.getCode() + " - " + subject.getName()
+                    + " [" + (subject.isActive() ? "ACTIVA" : "INACTIVA") + "]";
+            System.out.println(line);
+            if (showCorrelatives) {
+                List<String> prereqs = subject.getPrerequisiteCodes();
+                if (prereqs == null || prereqs.isEmpty()) {
+                    System.out.println("     Correlativas: (sin correlativas)");
+                } else {
+                    System.out.println("     Correlativas: " + String.join(", ", prereqs));
+                }
+            }
+        }
     }
 
     private boolean isConfirmed(String value) {

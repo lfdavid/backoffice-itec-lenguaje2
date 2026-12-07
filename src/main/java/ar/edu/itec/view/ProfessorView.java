@@ -3,14 +3,19 @@ package ar.edu.itec.view;
 import java.util.List;
 
 import ar.edu.itec.controller.ProfessorController;
+import ar.edu.itec.controller.SubjectController;
 import ar.edu.itec.model.entity.Professor;
+import ar.edu.itec.model.entity.Subject;
 
 public class ProfessorView {
 
     private final ProfessorController controller;
 
-    public ProfessorView(ProfessorController controller) {
+    private final SubjectController subjectController;
+
+    public ProfessorView(ProfessorController controller, SubjectController subjectController) {
         this.controller = controller;
+        this.subjectController = subjectController;
     }
 
     public void showMenu() {
@@ -309,17 +314,17 @@ public class ProfessorView {
             }
 
             System.out.println("  Profesor: " + professor.getName() + " " + professor.getSurname() + " (ACTIVO)");
-            String subjectName = askSubjectName();
-            if (subjectName == null) {
+            Subject subject = selectSubjectFromList("Seleccione la materia a asignar:", true);
+            if (subject == null) {
                 return;
             }
 
-            List<String> errors = controller.assignProfessorToSubject(dni, subjectName);
+            List<String> errors = controller.assignProfessorToSubject(dni, subject.getCode());
             System.out.println();
             if (errors.isEmpty()) {
                 System.out.println("  Asignación registrada correctamente.");
                 System.out.println();
-                printSubjectSheetLines(subjectName);
+                printSubjectSheetLines(subject.getCode());
             } else {
                 System.out.println("  No se pudo asignar el profesor:");
                 for (String error : errors) {
@@ -334,34 +339,71 @@ public class ProfessorView {
     private void showSubjectSheet() {
         ConsoleInput.clearScreen();
         printSubjectSheetHeader();
-        String subjectName = askSubjectName();
-        if (subjectName == null) {
+        Subject subject = selectSubjectFromList("Seleccione la materia a consultar:", false);
+        if (subject == null) {
             return;
         }
         System.out.println();
-        printSubjectSheetLines(subjectName);
+        printSubjectSheetLines(subject.getCode());
         ConsoleInput.pause();
     }
 
-    private void printSubjectSheetLines(String subjectName) {
-        List<String> lines = controller.getSubjectSheet(subjectName);
+    private void printSubjectSheetLines(String subjectCode) {
+        List<String> lines = controller.getSubjectSheet(subjectCode);
         for (String line : lines) {
             System.out.println("  " + line);
         }
     }
 
-    private String askSubjectName() {
+    private Subject selectSubjectFromList(String prompt, boolean onlyActive) {
+        List<Subject> all = subjectController.findAll();
+        List<Subject> subjects = new java.util.ArrayList<Subject>();
+        for (Subject subject : all) {
+            if (onlyActive && !subject.isActive()) {
+                continue;
+            }
+            subjects.add(subject);
+        }
+
+        if (subjects.isEmpty()) {
+            System.out.println();
+            if (onlyActive) {
+                System.out.println("  No hay materias ACTIVAS disponibles para seleccionar.");
+            } else {
+                System.out.println("  No hay materias cargadas.");
+            }
+            ConsoleInput.pause();
+            return null;
+        }
+
+        System.out.println();
+        System.out.println("  " + prompt);
+        System.out.println("  ----------------------------------------");
+        for (int i = 0; i < subjects.size(); i++) {
+            Subject subject = subjects.get(i);
+            System.out.println("  " + (i + 1) + ". " + subject.getCode() + " - " + subject.getName()
+                    + " [" + (subject.isActive() ? "ACTIVA" : "INACTIVA") + "]");
+        }
+        System.out.println("  0. Cancelar");
+
         while (true) {
-            String subject = ConsoleInput.readLine("  Materia: ").trim();
-            if (isCancel(subject)) {
+            String input = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+            if (isCancel(input)) {
                 showCancelMessage();
                 return null;
             }
-            if (subject.isEmpty()) {
-                showInputError("Materia es obligatoria.");
+            int index;
+            try {
+                index = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                showInputError("Opción inválida. Ingrese un número de la lista.");
                 continue;
             }
-            return subject;
+            if (index < 1 || index > subjects.size()) {
+                showInputError("Opción inválida. Ingrese un número de la lista.");
+                continue;
+            }
+            return subjects.get(index - 1);
         }
     }
 

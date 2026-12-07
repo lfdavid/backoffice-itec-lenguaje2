@@ -48,10 +48,9 @@ public class Main {
         SubjectRepository subjectRepository = new SubjectRepositoryImpl();
         ProfessorService professorService = new ProfessorServiceImpl(professorRepository, subjectRepository);
         ProfessorController professorController = new ProfessorController(professorService);
-        ProfessorView professorView = new ProfessorView(professorController);
-
         SubjectService subjectService = new SubjectServiceImpl(subjectRepository);
         SubjectController subjectController = new SubjectController(subjectService);
+        ProfessorView professorView = new ProfessorView(professorController, subjectController);
         SubjectView subjectView = new SubjectView(subjectController);
 
         AuthView authView = new AuthView();
