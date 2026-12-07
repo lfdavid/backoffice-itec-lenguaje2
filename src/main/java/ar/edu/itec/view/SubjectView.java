@@ -315,7 +315,7 @@ public class SubjectView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|          MODIFICAR MATERIA             |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printDeactivateHeader() {
@@ -323,7 +323,7 @@ public class SubjectView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|        BAJA LÓGICA DE MATERIA          |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printPrerequisiteHeader() {

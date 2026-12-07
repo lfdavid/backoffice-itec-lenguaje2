@@ -513,7 +513,7 @@ public class ProfessorView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|     CONSULTAR PROFESOR POR DNI         |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printUpdateHeader() {
@@ -529,7 +529,7 @@ public class ProfessorView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|      BAJA LÓGICA DE PROFESOR          |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printActivateHeader() {
@@ -537,7 +537,7 @@ public class ProfessorView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|         REACTIVAR PROFESOR             |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printAssignHeader() {
@@ -545,7 +545,7 @@ public class ProfessorView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|     ASIGNAR PROFESOR A MATERIA         |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
         System.out.println("  Materias precargadas: Programación I, Base de Datos I, Matemática I, Sistemas Operativos (INACTIVA)");
     }
 
@@ -554,7 +554,7 @@ public class ProfessorView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|          FICHA DE MATERIA              |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private boolean isCancel(String value) {

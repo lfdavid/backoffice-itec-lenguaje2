@@ -383,7 +383,7 @@ public class StudentView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|       CONSULTAR ALUMNO POR DNI         |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printUpdateHeader() {
@@ -391,7 +391,7 @@ public class StudentView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|          MODIFICAR ALUMNO              |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printDeactivateHeader() {
@@ -399,7 +399,7 @@ public class StudentView {
         System.out.println("|         BACKOFFICE ITEC N°1            |");
         System.out.println("|        BAJA LÓGICA DE ALUMNO           |");
         System.out.println("==========================================");
-        System.out.println("  (Ingrese 0 para cancelar)");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private boolean isCancel(String value) {
