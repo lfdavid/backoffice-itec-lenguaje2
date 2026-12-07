@@ -3,11 +3,15 @@ package ar.edu.itec.repository;
 import ar.edu.itec.model.entity.Subject;
 
 public interface SubjectRepository {
-    Subject findByName(String name);
+    Subject findByCode(String code);
+
+    boolean existsByCode(String code);
 
     void save(Subject subject);
 
-    boolean existsAssignment(String subjectName, String professorDni);
+    void update(String currentCode, Subject subject);
 
-    void assignProfessor(String subjectName, String professorDni);
+    boolean existsAssignment(String subjectCode, String professorDni);
+
+    void assignProfessor(String subjectCode, String professorDni);
 }

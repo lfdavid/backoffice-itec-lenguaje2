@@ -17,9 +17,9 @@ public interface ProfessorService {
 
     List<String> activateProfessor(String dni);
 
-    List<String> assignProfessorToSubject(String professorDni, String subjectName);
+    List<String> assignProfessorToSubject(String professorDni, String subjectCode);
 
-    List<String> getSubjectSheet(String subjectName);
+    List<String> getSubjectSheet(String subjectCode);
 
     String validateName(String name);
 

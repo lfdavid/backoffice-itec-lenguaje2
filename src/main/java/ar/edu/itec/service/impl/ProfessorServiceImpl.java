@@ -198,17 +198,17 @@ public class ProfessorServiceImpl implements ProfessorService {
     }
 
     @Override
-    public List<String> assignProfessorToSubject(String professorDni, String subjectName) {
+    public List<String> assignProfessorToSubject(String professorDni, String subjectCode) {
         List<String> errors = new ArrayList<String>();
         String normalizedDni = normalize(professorDni);
-        String normalizedSubject = normalize(subjectName);
+        String normalizedCode = normalize(subjectCode);
 
         String dniError = validateDniForSearch(normalizedDni);
         if (dniError != null) {
             errors.add(dniError);
         }
-        if (normalizedSubject == null) {
-            errors.add("Materia es obligatoria.");
+        if (normalizedCode == null) {
+            errors.add("Código de materia es obligatorio.");
         }
         if (!errors.isEmpty()) {
             return errors;
@@ -224,9 +224,9 @@ public class ProfessorServiceImpl implements ProfessorService {
             return errors;
         }
 
-        Subject subject = subjectRepository.findByName(normalizedSubject);
+        Subject subject = subjectRepository.findByCode(normalizedCode);
         if (subject == null) {
-            errors.add("Materia no encontrada.");
+            errors.add("Materia no encontrada");
             return errors;
         }
         if (!subject.isActive()) {
@@ -234,29 +234,30 @@ public class ProfessorServiceImpl implements ProfessorService {
             return errors;
         }
 
-        if (subjectRepository.existsAssignment(subject.getName(), professor.getDni())) {
+        if (subjectRepository.existsAssignment(subject.getCode(), professor.getDni())) {
             errors.add("El profesor ya se encuentra asignado a la materia.");
             return errors;
         }
 
-        subjectRepository.assignProfessor(subject.getName(), professor.getDni());
+        subjectRepository.assignProfessor(subject.getCode(), professor.getDni());
         return errors;
     }
 
     @Override
-    public List<String> getSubjectSheet(String subjectName) {
+    public List<String> getSubjectSheet(String subjectCode) {
         List<String> lines = new ArrayList<String>();
-        String normalizedSubject = normalize(subjectName);
-        if (normalizedSubject == null) {
-            lines.add("[ERROR] Materia es obligatoria.");
+        String normalizedCode = normalize(subjectCode);
+        if (normalizedCode == null) {
+            lines.add("[ERROR] Código de materia es obligatorio.");
             return lines;
         }
-        Subject subject = subjectRepository.findByName(normalizedSubject);
+        Subject subject = subjectRepository.findByCode(normalizedCode);
         if (subject == null) {
-            lines.add("[ERROR] Materia no encontrada.");
+            lines.add("[ERROR] Materia no encontrada");
             return lines;
         }
 
+        lines.add("Código: " + subject.getCode());
         lines.add("Materia: " + subject.getName());
         lines.add("Estado: " + (subject.isActive() ? "ACTIVA" : "INACTIVA"));
         lines.add("Profesores asignados:");

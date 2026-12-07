@@ -37,12 +37,12 @@ public class ProfessorController {
         return professorService.activateProfessor(dni);
     }
 
-    public List<String> assignProfessorToSubject(String professorDni, String subjectName) {
-        return professorService.assignProfessorToSubject(professorDni, subjectName);
+    public List<String> assignProfessorToSubject(String professorDni, String subjectCode) {
+        return professorService.assignProfessorToSubject(professorDni, subjectCode);
     }
 
-    public List<String> getSubjectSheet(String subjectName) {
-        return professorService.getSubjectSheet(subjectName);
+    public List<String> getSubjectSheet(String subjectCode) {
+        return professorService.getSubjectSheet(subjectCode);
     }
 
     public String validateName(String name) {

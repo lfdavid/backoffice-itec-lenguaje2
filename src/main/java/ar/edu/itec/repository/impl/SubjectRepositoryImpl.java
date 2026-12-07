@@ -16,21 +16,21 @@ public class SubjectRepositoryImpl implements SubjectRepository {
 
     /**
      * Materias precargadas para permitir probar la asignación (US-PROF-04)
-     * mientras US-MAT-01 no esté implementado.
+     * y facilitar pruebas manuales de MAT.
      */
     private void seedSubjects() {
         if (!subjects.isEmpty()) {
             return;
         }
-        save(new Subject("Programación I", true));
-        save(new Subject("Base de Datos I", true));
-        save(new Subject("Matemática I", true));
-        save(new Subject("Sistemas Operativos", false)); // inactiva para pruebas
+        save(new Subject("LENG2", "Lenguaje II", true));
+        save(new Subject("BD1", "Base de Datos I", true));
+        save(new Subject("MAT1", "Matemática I", true));
+        save(new Subject("SO1", "Sistemas Operativos", false)); // inactiva para pruebas
     }
 
     @Override
-    public Subject findByName(String name) {
-        String key = normalize(name);
+    public Subject findByCode(String code) {
+        String key = normalize(code);
         if (key == null) {
             return null;
         }
@@ -38,16 +38,34 @@ public class SubjectRepositoryImpl implements SubjectRepository {
     }
 
     @Override
-    public void save(Subject subject) {
-        if (subject == null || normalize(subject.getName()) == null) {
-            return;
-        }
-        subjects.put(normalize(subject.getName()), subject);
+    public boolean existsByCode(String code) {
+        return findByCode(code) != null;
     }
 
     @Override
-    public boolean existsAssignment(String subjectName, String professorDni) {
-        Subject subject = findByName(subjectName);
+    public void save(Subject subject) {
+        if (subject == null || normalize(subject.getCode()) == null) {
+            return;
+        }
+        subjects.put(normalize(subject.getCode()), subject);
+    }
+
+    @Override
+    public void update(String currentCode, Subject subject) {
+        if (subject == null || normalize(subject.getCode()) == null) {
+            return;
+        }
+        String currentKey = normalize(currentCode);
+        String newKey = normalize(subject.getCode());
+        if (currentKey != null && !currentKey.equals(newKey)) {
+            subjects.remove(currentKey);
+        }
+        subjects.put(newKey, subject);
+    }
+
+    @Override
+    public boolean existsAssignment(String subjectCode, String professorDni) {
+        Subject subject = findByCode(subjectCode);
         String dniKey = normalizeDni(professorDni);
         if (subject == null || dniKey == null) {
             return false;
@@ -61,13 +79,13 @@ public class SubjectRepositoryImpl implements SubjectRepository {
     }
 
     @Override
-    public void assignProfessor(String subjectName, String professorDni) {
-        Subject subject = findByName(subjectName);
+    public void assignProfessor(String subjectCode, String professorDni) {
+        Subject subject = findByCode(subjectCode);
         String dniKey = normalizeDni(professorDni);
         if (subject == null || dniKey == null) {
             return;
         }
-        if (existsAssignment(subjectName, dniKey)) {
+        if (existsAssignment(subjectCode, dniKey)) {
             return;
         }
         subject.getProfessorDnis().add(dniKey);

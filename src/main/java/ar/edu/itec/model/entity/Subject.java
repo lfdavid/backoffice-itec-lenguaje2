@@ -4,14 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Subject {
+    private String code;
     private String name;
     private boolean active;
     private final List<String> professorDnis;
 
-    public Subject(String name, boolean active) {
+    public Subject(String code, String name, boolean active) {
+        this.code = code;
         this.name = name;
         this.active = active;
         this.professorDnis = new ArrayList<String>();
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public String getName() {
