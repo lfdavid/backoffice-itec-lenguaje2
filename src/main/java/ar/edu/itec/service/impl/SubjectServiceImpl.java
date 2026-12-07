@@ -72,6 +72,11 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     @Override
+    public List<Subject> findAll() {
+        return subjectRepository.findAll();
+    }
+
+    @Override
     public List<String> updateSubject(String currentCode, String code, String name) {
         List<String> errors = new ArrayList<String>();
         String normalizedCurrentCode = normalize(currentCode);
@@ -177,6 +182,15 @@ public class SubjectServiceImpl implements SubjectService {
 
         if (subjectKey.equals(prerequisiteKey)) {
             errors.add("Una materia no puede ser correlativa de sí misma.");
+            return errors;
+        }
+
+        if (!subject.isActive()) {
+            errors.add("No se puede definir correlativas para una materia INACTIVA.");
+            return errors;
+        }
+        if (!prerequisite.isActive()) {
+            errors.add("No se puede usar una materia INACTIVA como correlativa.");
             return errors;
         }
 

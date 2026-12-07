@@ -21,6 +21,10 @@ public class SubjectController {
         return subjectService.findByCode(code);
     }
 
+    public List<Subject> findAll() {
+        return subjectService.findAll();
+    }
+
     public List<String> getLastSearchErrors() {
         return subjectService.getLastSearchErrors();
     }

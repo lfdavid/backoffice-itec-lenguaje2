@@ -50,6 +50,17 @@ public class SubjectRepositoryImpl implements SubjectRepository {
     }
 
     @Override
+    public List<Subject> findAll() {
+        List<Subject> result = new ArrayList<Subject>(subjects.values());
+        result.sort((a, b) -> {
+            String ca = a.getCode() == null ? "" : a.getCode().trim().toLowerCase();
+            String cb = b.getCode() == null ? "" : b.getCode().trim().toLowerCase();
+            return ca.compareTo(cb);
+        });
+        return result;
+    }
+
+    @Override
     public void save(Subject subject) {
         if (subject == null || normalize(subject.getCode()) == null) {
             return;

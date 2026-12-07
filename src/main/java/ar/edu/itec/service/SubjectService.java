@@ -9,6 +9,8 @@ public interface SubjectService {
 
     Subject findByCode(String code);
 
+    List<Subject> findAll();
+
     List<String> getLastSearchErrors();
 
     List<String> updateSubject(String currentCode, String code, String name);

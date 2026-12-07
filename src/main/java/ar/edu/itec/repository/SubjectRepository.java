@@ -7,6 +7,8 @@ import ar.edu.itec.model.entity.Subject;
 public interface SubjectRepository {
     Subject findByCode(String code);
 
+    List<Subject> findAll();
+
     boolean existsByCode(String code);
 
     void save(Subject subject);
