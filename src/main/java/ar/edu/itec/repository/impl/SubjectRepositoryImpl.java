@@ -17,17 +17,22 @@ public class SubjectRepositoryImpl implements SubjectRepository {
     }
 
     /**
-     * Materias precargadas para permitir probar la asignación (US-PROF-04)
-     * y facilitar pruebas manuales de MAT.
+     * Materias precargadas para facilitar pruebas manuales.
+     * 1er cuatrimestre: IP, LENG1, SO.
+     * 2do cuatrimestre: LENG2, POO, ANSI.
      */
     private void seedSubjects() {
         if (!subjects.isEmpty()) {
             return;
         }
-        save(new Subject("PROG1", "Programación I", true));
-        save(new Subject("BD1", "Base de Datos I", true));
-        save(new Subject("MAT1", "Matemática I", true));
-        save(new Subject("SO1", "Sistemas Operativos", false)); // inactiva para pruebas
+        // Primer cuatrimestre
+        save(new Subject("IP", "Introducción a la Programación", true));
+        save(new Subject("LENG1", "Lenguaje I", true));
+        save(new Subject("SO", "Sistemas Operativos", true));
+        // Segundo cuatrimestre
+        save(new Subject("LENG2", "Lenguaje II", true));
+        save(new Subject("POO", "POO", true));
+        save(new Subject("ANSI", "Análisis de Sistemas", true));
     }
 
     @Override
