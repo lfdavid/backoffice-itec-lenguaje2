@@ -8,12 +8,14 @@ public class Subject {
     private String name;
     private boolean active;
     private final List<String> professorDnis;
+    private final List<String> prerequisiteCodes;
 
     public Subject(String code, String name, boolean active) {
         this.code = code;
         this.name = name;
         this.active = active;
         this.professorDnis = new ArrayList<String>();
+        this.prerequisiteCodes = new ArrayList<String>();
     }
 
     public String getCode() {
@@ -42,5 +44,9 @@ public class Subject {
 
     public List<String> getProfessorDnis() {
         return professorDnis;
+    }
+
+    public List<String> getPrerequisiteCodes() {
+        return prerequisiteCodes;
     }
 }

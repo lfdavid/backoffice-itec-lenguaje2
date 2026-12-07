@@ -1,6 +1,8 @@
 package ar.edu.itec.repository.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import ar.edu.itec.model.entity.Subject;
@@ -22,7 +24,7 @@ public class SubjectRepositoryImpl implements SubjectRepository {
         if (!subjects.isEmpty()) {
             return;
         }
-        save(new Subject("LENG2", "Lenguaje II", true));
+        save(new Subject("PROG1", "Programación I", true));
         save(new Subject("BD1", "Base de Datos I", true));
         save(new Subject("MAT1", "Matemática I", true));
         save(new Subject("SO1", "Sistemas Operativos", false)); // inactiva para pruebas
@@ -59,6 +61,7 @@ public class SubjectRepositoryImpl implements SubjectRepository {
         String newKey = normalize(subject.getCode());
         if (currentKey != null && !currentKey.equals(newKey)) {
             subjects.remove(currentKey);
+            replaceCodeReferences(currentKey, newKey);
         }
         subjects.put(newKey, subject);
     }
@@ -89,6 +92,55 @@ public class SubjectRepositoryImpl implements SubjectRepository {
             return;
         }
         subject.getProfessorDnis().add(dniKey);
+    }
+
+    @Override
+    public boolean existsPrerequisite(String subjectCode, String prerequisiteCode) {
+        Subject subject = findByCode(subjectCode);
+        String prerequisiteKey = normalize(prerequisiteCode);
+        if (subject == null || prerequisiteKey == null) {
+            return false;
+        }
+        for (String existing : subject.getPrerequisiteCodes()) {
+            if (prerequisiteKey.equals(normalize(existing))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void addPrerequisite(String subjectCode, String prerequisiteCode) {
+        Subject subject = findByCode(subjectCode);
+        Subject prerequisite = findByCode(prerequisiteCode);
+        if (subject == null || prerequisite == null) {
+            return;
+        }
+        String prerequisiteKey = normalize(prerequisite.getCode());
+        if (existsPrerequisite(subjectCode, prerequisiteKey)) {
+            return;
+        }
+        subject.getPrerequisiteCodes().add(prerequisiteKey);
+    }
+
+    @Override
+    public List<String> getPrerequisiteCodes(String subjectCode) {
+        Subject subject = findByCode(subjectCode);
+        if (subject == null) {
+            return new ArrayList<String>();
+        }
+        return new ArrayList<String>(subject.getPrerequisiteCodes());
+    }
+
+    private void replaceCodeReferences(String oldCodeKey, String newCodeKey) {
+        for (Subject subject : subjects.values()) {
+            List<String> codes = subject.getPrerequisiteCodes();
+            for (int i = 0; i < codes.size(); i++) {
+                if (oldCodeKey.equals(normalize(codes.get(i)))) {
+                    codes.set(i, newCodeKey);
+                }
+            }
+        }
     }
 
     private String normalize(String value) {

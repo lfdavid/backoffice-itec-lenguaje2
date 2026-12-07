@@ -1,5 +1,7 @@
 package ar.edu.itec.repository;
 
+import java.util.List;
+
 import ar.edu.itec.model.entity.Subject;
 
 public interface SubjectRepository {
@@ -14,4 +16,10 @@ public interface SubjectRepository {
     boolean existsAssignment(String subjectCode, String professorDni);
 
     void assignProfessor(String subjectCode, String professorDni);
+
+    boolean existsPrerequisite(String subjectCode, String prerequisiteCode);
+
+    void addPrerequisite(String subjectCode, String prerequisiteCode);
+
+    List<String> getPrerequisiteCodes(String subjectCode);
 }
