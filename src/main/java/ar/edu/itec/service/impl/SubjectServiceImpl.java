@@ -1,0 +1,154 @@
+package ar.edu.itec.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import ar.edu.itec.model.entity.Subject;
+import ar.edu.itec.repository.SubjectRepository;
+import ar.edu.itec.service.SubjectService;
+
+public class SubjectServiceImpl implements SubjectService {
+
+    private final SubjectRepository subjectRepository;
+    private List<String> lastSearchErrors = new ArrayList<String>();
+
+    public SubjectServiceImpl(SubjectRepository subjectRepository) {
+        this.subjectRepository = subjectRepository;
+    }
+
+    @Override
+    public List<String> createSubject(String code, String name) {
+        String normalizedCode = normalize(code);
+        String normalizedName = normalize(name);
+
+        List<String> errors = new ArrayList<String>();
+
+        String codeError = validateCode(normalizedCode);
+        if (codeError != null) {
+            errors.add(codeError);
+        } else if (subjectRepository.existsByCode(normalizedCode)) {
+            errors.add("Código ya registrado");
+        }
+
+        String nameError = validateName(normalizedName);
+        if (nameError != null) {
+            errors.add(nameError);
+        }
+
+        if (!errors.isEmpty()) {
+            return errors;
+        }
+
+        subjectRepository.save(new Subject(normalizedCode, normalizedName, true));
+        return errors;
+    }
+
+    @Override
+    public Subject findByCode(String code) {
+        lastSearchErrors = new ArrayList<String>();
+        String normalizedCode = normalize(code);
+
+        String codeError = validateCodeForSearch(normalizedCode);
+        if (codeError != null) {
+            lastSearchErrors.add(codeError);
+            return null;
+        }
+
+        Subject subject = subjectRepository.findByCode(normalizedCode);
+        if (subject == null) {
+            lastSearchErrors.add("Materia no encontrada");
+            return null;
+        }
+        return subject;
+    }
+
+    @Override
+    public List<String> getLastSearchErrors() {
+        return lastSearchErrors;
+    }
+
+    @Override
+    public List<String> updateSubject(String currentCode, String code, String name) {
+        List<String> errors = new ArrayList<String>();
+        String normalizedCurrentCode = normalize(currentCode);
+
+        String currentCodeError = validateCodeForSearch(normalizedCurrentCode);
+        if (currentCodeError != null) {
+            errors.add(currentCodeError);
+            return errors;
+        }
+
+        Subject subject = subjectRepository.findByCode(normalizedCurrentCode);
+        if (subject == null) {
+            errors.add("Materia no encontrada");
+            return errors;
+        }
+
+        String normalizedCode = normalize(code);
+        String normalizedName = normalize(name);
+
+        String codeError = validateCode(normalizedCode);
+        if (codeError != null) {
+            errors.add(codeError);
+        } else {
+            Subject existing = subjectRepository.findByCode(normalizedCode);
+            if (existing != null && existing != subject) {
+                errors.add("Código ya registrado");
+            }
+        }
+
+        String nameError = validateName(normalizedName);
+        if (nameError != null) {
+            errors.add(nameError);
+        }
+
+        if (!errors.isEmpty()) {
+            return errors;
+        }
+
+        subject.setCode(normalizedCode);
+        subject.setName(normalizedName);
+        subjectRepository.update(normalizedCurrentCode, subject);
+        return errors;
+    }
+
+    @Override
+    public String validateCode(String code) {
+        String normalized = normalize(code);
+        if (normalized == null) {
+            return "Código es obligatorio.";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateName(String name) {
+        String normalized = normalize(name);
+        if (normalized == null) {
+            return "Nombre es obligatorio.";
+        }
+        return null;
+    }
+
+    @Override
+    public String validateCodeForSearch(String code) {
+        return validateCode(code);
+    }
+
+    @Override
+    public boolean existsByCode(String code) {
+        String normalized = normalize(code);
+        return normalized != null && subjectRepository.existsByCode(normalized);
+    }
+
+    private String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        return trimmed;
+    }
+}
