@@ -37,6 +37,10 @@ public class SubjectController {
         return subjectService.deactivateSubject(code);
     }
 
+    public List<String> activateSubject(String code) {
+        return subjectService.activateSubject(code);
+    }
+
     public List<String> addPrerequisite(String subjectCode, String prerequisiteCode) {
         return subjectService.addPrerequisite(subjectCode, prerequisiteCode);
     }

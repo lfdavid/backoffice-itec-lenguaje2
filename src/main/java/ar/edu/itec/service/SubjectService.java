@@ -17,6 +17,8 @@ public interface SubjectService {
 
     List<String> deactivateSubject(String code);
 
+    List<String> activateSubject(String code);
+
     List<String> addPrerequisite(String subjectCode, String prerequisiteCode);
 
     String validateCode(String code);

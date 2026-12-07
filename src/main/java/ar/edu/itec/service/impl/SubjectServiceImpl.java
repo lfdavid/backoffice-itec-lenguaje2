@@ -148,6 +148,32 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     @Override
+    public List<String> activateSubject(String code) {
+        List<String> errors = new ArrayList<String>();
+        String normalizedCode = normalize(code);
+
+        String codeError = validateCodeForSearch(normalizedCode);
+        if (codeError != null) {
+            errors.add(codeError);
+            return errors;
+        }
+
+        Subject subject = subjectRepository.findByCode(normalizedCode);
+        if (subject == null) {
+            errors.add("Materia no encontrada");
+            return errors;
+        }
+        if (subject.isActive()) {
+            errors.add("La materia ya se encuentra activa.");
+            return errors;
+        }
+
+        subject.setActive(true);
+        subjectRepository.update(subject.getCode(), subject);
+        return errors;
+    }
+
+    @Override
     public List<String> addPrerequisite(String subjectCode, String prerequisiteCode) {
         List<String> errors = new ArrayList<String>();
         String normalizedSubjectCode = normalize(subjectCode);
