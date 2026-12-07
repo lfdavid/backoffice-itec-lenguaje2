@@ -6,8 +6,6 @@ import java.util.regex.Pattern;
 
 import ar.edu.itec.model.entity.Professor;
 import ar.edu.itec.model.entity.Subject;
-import ar.edu.itec.model.entity.SubjectAssignment;
-import ar.edu.itec.model.enums.TeachingRole;
 import ar.edu.itec.repository.ProfessorRepository;
 import ar.edu.itec.repository.SubjectRepository;
 import ar.edu.itec.service.ProfessorService;
@@ -241,8 +239,7 @@ public class ProfessorServiceImpl implements ProfessorService {
             return errors;
         }
 
-        TeachingRole role = determineTeachingRole(subject.getName());
-        subjectRepository.addAssignment(new SubjectAssignment(subject.getName(), professor.getDni(), role));
+        subjectRepository.assignProfessor(subject.getName(), professor.getDni());
         return errors;
     }
 
@@ -262,39 +259,24 @@ public class ProfessorServiceImpl implements ProfessorService {
 
         lines.add("Materia: " + subject.getName());
         lines.add("Estado: " + (subject.isActive() ? "ACTIVA" : "INACTIVA"));
-        lines.add("Asignaciones:");
+        lines.add("Profesores asignados:");
 
-        List<SubjectAssignment> assignments = subjectRepository.findAssignmentsBySubject(subject.getName());
-        if (assignments.isEmpty()) {
+        if (subject.getProfessorDnis().isEmpty()) {
             lines.add("- Sin profesores asignados.");
             return lines;
         }
 
-        for (SubjectAssignment assignment : assignments) {
-            Professor professor = professorRepository.findByDni(assignment.getProfessorDni());
-            String professorName = professor == null ? "(profesor no encontrado)" :
-                    professor.getName() + " " + professor.getSurname() + " (DNI " + professor.getDni() + ", "
-                            + (professor.isActive() ? "ACTIVO" : "INACTIVO") + ")";
-            lines.add("- " + formatRole(assignment.getRole()) + ": " + professorName);
+        for (String professorDni : subject.getProfessorDnis()) {
+            Professor professor = professorRepository.findByDni(professorDni);
+            if (professor == null) {
+                lines.add("- DNI " + professorDni + " (profesor no encontrado)");
+                continue;
+            }
+            lines.add("- " + professor.getName() + " " + professor.getSurname()
+                    + " | DNI: " + professor.getDni()
+                    + " | " + (professor.isActive() ? "ACTIVO" : "INACTIVO"));
         }
         return lines;
-    }
-
-    private TeachingRole determineTeachingRole(String subjectName) {
-        List<SubjectAssignment> assignments = subjectRepository.findAssignmentsBySubject(subjectName);
-        for (SubjectAssignment assignment : assignments) {
-            if (assignment.getRole() == TeachingRole.RESPONSIBLE) {
-                return TeachingRole.CO_TEACHER;
-            }
-        }
-        return TeachingRole.RESPONSIBLE;
-    }
-
-    private String formatRole(TeachingRole role) {
-        if (role == TeachingRole.RESPONSIBLE) {
-            return "Responsable";
-        }
-        return "Co-docente";
     }
 
     @Override
