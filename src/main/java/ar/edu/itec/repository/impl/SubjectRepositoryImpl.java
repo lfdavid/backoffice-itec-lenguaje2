@@ -31,7 +31,7 @@ public class SubjectRepositoryImpl implements SubjectRepository {
         save(new Subject("SO", "Sistemas Operativos", true));
         // Segundo cuatrimestre
         save(new Subject("LENG2", "Lenguaje II", true));
-        save(new Subject("POO", "POO", true));
+        save(new Subject("POO", "Programación Orientada a Objetos", true));
         save(new Subject("ANSI", "Análisis de Sistemas", true));
     }
 

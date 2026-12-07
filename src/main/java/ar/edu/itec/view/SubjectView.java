@@ -25,7 +25,7 @@ public class SubjectView {
             System.out.println("  2. Listar materias");
             System.out.println("  3. Modificar materia");
             System.out.println("  4. Baja lógica de materia");
-            System.out.println("  5. Alta/reactivar materia");
+            System.out.println("  5. Alta lógica de materia");
             System.out.println("  6. Definir correlativa");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
@@ -284,35 +284,6 @@ public class SubjectView {
         ConsoleInput.pause();
     }
 
-    private Subject askExistingSubjectByCode() {
-        return askExistingSubjectByCode("  Código de materia: ");
-    }
-
-    private Subject askExistingSubjectByCode(String prompt) {
-        while (true) {
-            String code = ConsoleInput.readLine(prompt).trim();
-            if (isCancel(code)) {
-                showCancelMessage();
-                return null;
-            }
-
-            String validationError = controller.validateCodeForSearch(code);
-            if (validationError != null) {
-                showInputError(validationError);
-                continue;
-            }
-
-            Subject subject = controller.findByCode(code);
-            List<String> errors = controller.getLastSearchErrors();
-            if (subject == null) {
-                System.out.println();
-                printErrorsOrNotFound(errors);
-                ConsoleInput.pause();
-                return null;
-            }
-            return subject;
-        }
-    }
 
     private String askCodeForCreate() {
         while (true) {
@@ -369,20 +340,6 @@ public class SubjectView {
         }
     }
 
-    private String askCode(String prompt) {
-        while (true) {
-            String code = ConsoleInput.readLine(prompt).trim();
-            if (isCancel(code)) {
-                showCancelMessage();
-                return null;
-            }
-            String error = controller.validateCode(code);
-            if (error == null) {
-                return code;
-            }
-            showInputError(error);
-        }
-    }
 
     private void printCreateHeader() {
         System.out.println("==========================================");
@@ -527,15 +484,6 @@ public class SubjectView {
         System.out.println();
     }
 
-    private void printErrorsOrNotFound(List<String> errors) {
-        if (errors == null || errors.isEmpty()) {
-            System.out.println("  [ERROR] Materia no encontrada");
-            return;
-        }
-        for (String error : errors) {
-            System.out.println("  [ERROR] " + error);
-        }
-    }
 
     private void showCancelMessage() {
         System.out.println();
