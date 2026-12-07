@@ -13,6 +13,10 @@ public interface SubjectService {
 
     List<String> updateSubject(String currentCode, String code, String name);
 
+    List<String> deactivateSubject(String code);
+
+    List<String> addPrerequisite(String subjectCode, String prerequisiteCode);
+
     String validateCode(String code);
 
     String validateName(String name);

@@ -29,6 +29,14 @@ public class SubjectController {
         return subjectService.updateSubject(currentCode, code, name);
     }
 
+    public List<String> deactivateSubject(String code) {
+        return subjectService.deactivateSubject(code);
+    }
+
+    public List<String> addPrerequisite(String subjectCode, String prerequisiteCode) {
+        return subjectService.addPrerequisite(subjectCode, prerequisiteCode);
+    }
+
     public String validateCode(String code) {
         return subjectService.validateCode(code);
     }

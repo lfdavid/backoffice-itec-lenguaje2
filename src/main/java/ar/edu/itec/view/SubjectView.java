@@ -23,6 +23,8 @@ public class SubjectView {
             System.out.println("==========================================");
             System.out.println("  1. Crear materia");
             System.out.println("  2. Modificar materia");
+            System.out.println("  3. Baja lógica de materia");
+            System.out.println("  4. Definir correlativa");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -34,6 +36,12 @@ public class SubjectView {
                     break;
                 case "2":
                     updateSubject();
+                    break;
+                case "3":
+                    deactivateSubject();
+                    break;
+                case "4":
+                    addPrerequisite();
                     break;
                 case "0":
                     break;
@@ -120,9 +128,87 @@ public class SubjectView {
         ConsoleInput.pause();
     }
 
+    private void deactivateSubject() {
+        ConsoleInput.clearScreen();
+        printDeactivateHeader();
+
+        Subject subject = askExistingSubjectByCode();
+        if (subject == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Datos de la materia");
+        System.out.println("  ----------------------------------------");
+        printSubjectDataLines(subject);
+
+        if (!subject.isActive()) {
+            System.out.println();
+            System.out.println("  [ERROR] La materia ya se encuentra inactiva.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        String confirmation = ConsoleInput.readLine("  ¿Confirma la baja lógica? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = controller.deactivateSubject(subject.getCode());
+        System.out.println();
+        if (errors.isEmpty()) {
+            System.out.println("  Materia dada de baja correctamente.");
+            System.out.println("  Estado: INACTIVA");
+        } else {
+            System.out.println("  No se pudo dar de baja la materia:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
+    private void addPrerequisite() {
+        ConsoleInput.clearScreen();
+        printPrerequisiteHeader();
+
+        Subject subject = askExistingSubjectByCode("  Código de materia: ");
+        if (subject == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Materia seleccionada");
+        System.out.println("  ----------------------------------------");
+        printSubjectDataLines(subject);
+        System.out.println();
+
+        String prerequisiteCode = askCode("  Código de correlativa: ");
+        if (prerequisiteCode == null) {
+            return;
+        }
+
+        List<String> errors = controller.addPrerequisite(subject.getCode(), prerequisiteCode);
+        System.out.println();
+        if (errors.isEmpty()) {
+            System.out.println("  Correlativa registrada correctamente.");
+        } else {
+            System.out.println("  No se pudo registrar la correlativa:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
     private Subject askExistingSubjectByCode() {
+        return askExistingSubjectByCode("  Código de materia: ");
+    }
+
+    private Subject askExistingSubjectByCode(String prompt) {
         while (true) {
-            String code = ConsoleInput.readLine("  Código de materia: ").trim();
+            String code = ConsoleInput.readLine(prompt).trim();
             if (isCancel(code)) {
                 showCancelMessage();
                 return null;
@@ -201,6 +287,21 @@ public class SubjectView {
         }
     }
 
+    private String askCode(String prompt) {
+        while (true) {
+            String code = ConsoleInput.readLine(prompt).trim();
+            if (isCancel(code)) {
+                showCancelMessage();
+                return null;
+            }
+            String error = controller.validateCode(code);
+            if (error == null) {
+                return code;
+            }
+            showInputError(error);
+        }
+    }
+
     private void printCreateHeader() {
         System.out.println("==========================================");
         System.out.println("|         BACKOFFICE ITEC N°1            |");
@@ -215,6 +316,22 @@ public class SubjectView {
         System.out.println("|          MODIFICAR MATERIA             |");
         System.out.println("==========================================");
         System.out.println("  (Ingrese 0 para cancelar)");
+    }
+
+    private void printDeactivateHeader() {
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|        BAJA LÓGICA DE MATERIA          |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 para cancelar)");
+    }
+
+    private void printPrerequisiteHeader() {
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|         DEFINIR CORRELATIVA            |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
     private void printSubjectDataLines(Subject subject) {
