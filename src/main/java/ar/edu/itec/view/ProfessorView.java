@@ -383,6 +383,7 @@ public class ProfessorView {
             Subject subject = subjects.get(i);
             System.out.println("  " + (i + 1) + ". " + subject.getCode() + " - " + subject.getName()
                     + " [" + (subject.isActive() ? "ACTIVA" : "INACTIVA") + "]");
+            System.out.println();
         }
         System.out.println("  0. Cancelar");
 

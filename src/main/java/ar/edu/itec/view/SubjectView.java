@@ -25,7 +25,8 @@ public class SubjectView {
             System.out.println("  2. Listar materias");
             System.out.println("  3. Modificar materia");
             System.out.println("  4. Baja lógica de materia");
-            System.out.println("  5. Definir correlativa");
+            System.out.println("  5. Alta/reactivar materia");
+            System.out.println("  6. Definir correlativa");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -45,6 +46,9 @@ public class SubjectView {
                     deactivateSubject();
                     break;
                 case "5":
+                    activateSubject();
+                    break;
+                case "6":
                     addPrerequisite();
                     break;
                 case "0":
@@ -184,6 +188,47 @@ public class SubjectView {
             System.out.println("  Estado: INACTIVA");
         } else {
             System.out.println("  No se pudo dar de baja la materia:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
+    private void activateSubject() {
+        ConsoleInput.clearScreen();
+        printActivateHeader();
+
+        Subject subject = selectSubjectFromList("Seleccione la materia a reactivar:", false);
+        if (subject == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Datos de la materia");
+        System.out.println("  ----------------------------------------");
+        printSubjectDataLines(subject);
+
+        if (subject.isActive()) {
+            System.out.println();
+            System.out.println("  [ERROR] La materia ya se encuentra activa.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        String confirmation = ConsoleInput.readLine("  ¿Confirma la reactivación? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = controller.activateSubject(subject.getCode());
+        System.out.println();
+        if (errors.isEmpty()) {
+            System.out.println("  Materia reactivada correctamente.");
+            System.out.println("  Estado: ACTIVA");
+        } else {
+            System.out.println("  No se pudo reactivar la materia:");
             for (String error : errors) {
                 System.out.println("  - " + error);
             }
@@ -363,6 +408,14 @@ public class SubjectView {
         System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
     }
 
+    private void printActivateHeader() {
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|         REACTIVAR MATERIA              |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
+    }
+
     private void printPrerequisiteHeader() {
         System.out.println("==========================================");
         System.out.println("|         BACKOFFICE ITEC N°1            |");
@@ -451,6 +504,7 @@ public class SubjectView {
                     System.out.println("     Correlativas: " + String.join(", ", prereqs));
                 }
             }
+            System.out.println();
         }
     }
 
