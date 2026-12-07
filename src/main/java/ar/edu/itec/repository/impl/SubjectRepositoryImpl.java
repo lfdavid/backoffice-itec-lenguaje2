@@ -1,19 +1,14 @@
 package ar.edu.itec.repository.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import ar.edu.itec.model.entity.Subject;
-import ar.edu.itec.model.entity.SubjectAssignment;
-import ar.edu.itec.model.enums.TeachingRole;
 import ar.edu.itec.repository.SubjectRepository;
 
 public class SubjectRepositoryImpl implements SubjectRepository {
 
     private final Map<String, Subject> subjects = new HashMap<String, Subject>();
-    private final List<SubjectAssignment> assignments = new ArrayList<SubjectAssignment>();
 
     public SubjectRepositoryImpl() {
         seedSubjects();
@@ -51,50 +46,31 @@ public class SubjectRepositoryImpl implements SubjectRepository {
     }
 
     @Override
-    public void addAssignment(SubjectAssignment assignment) {
-        if (assignment == null) {
-            return;
-        }
-        String subjectKey = normalize(assignment.getSubjectName());
-        String dniKey = normalizeDni(assignment.getProfessorDni());
-        if (subjectKey == null || dniKey == null) {
-            return;
-        }
-        if (existsAssignment(subjectKey, dniKey)) {
-            return;
-        }
-        assignments.add(new SubjectAssignment(subjectKey, dniKey, assignment.getRole()));
-    }
-
-    @Override
-    public List<SubjectAssignment> findAssignmentsBySubject(String subjectName) {
-        List<SubjectAssignment> result = new ArrayList<SubjectAssignment>();
-        String key = normalize(subjectName);
-        if (key == null) {
-            return result;
-        }
-        for (SubjectAssignment assignment : assignments) {
-            if (key.equals(normalize(assignment.getSubjectName()))) {
-                result.add(assignment);
-            }
-        }
-        return result;
-    }
-
-    @Override
     public boolean existsAssignment(String subjectName, String professorDni) {
-        String subjectKey = normalize(subjectName);
+        Subject subject = findByName(subjectName);
         String dniKey = normalizeDni(professorDni);
-        if (subjectKey == null || dniKey == null) {
+        if (subject == null || dniKey == null) {
             return false;
         }
-        for (SubjectAssignment assignment : assignments) {
-            if (subjectKey.equals(normalize(assignment.getSubjectName()))
-                    && dniKey.equals(normalizeDni(assignment.getProfessorDni()))) {
+        for (String assignedDni : subject.getProfessorDnis()) {
+            if (dniKey.equals(normalizeDni(assignedDni))) {
                 return true;
             }
         }
         return false;
+    }
+
+    @Override
+    public void assignProfessor(String subjectName, String professorDni) {
+        Subject subject = findByName(subjectName);
+        String dniKey = normalizeDni(professorDni);
+        if (subject == null || dniKey == null) {
+            return;
+        }
+        if (existsAssignment(subjectName, dniKey)) {
+            return;
+        }
+        subject.getProfessorDnis().add(dniKey);
     }
 
     private String normalize(String value) {
