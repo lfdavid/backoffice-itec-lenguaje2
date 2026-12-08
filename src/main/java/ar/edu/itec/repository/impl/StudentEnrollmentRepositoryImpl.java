@@ -84,6 +84,21 @@ public class StudentEnrollmentRepositoryImpl implements StudentEnrollmentReposit
         return false;
     }
 
+    @Override
+    public List<StudentEnrollment> findBySubjectSectionCode(String subjectSectionCode) {
+        List<StudentEnrollment> result = new ArrayList<StudentEnrollment>();
+        String sectionKey = normalize(subjectSectionCode);
+        if (sectionKey == null) {
+            return result;
+        }
+        for (StudentEnrollment enrollment : enrollments) {
+            if (sectionKey.equals(normalize(enrollment.getSubjectSectionCode()))) {
+                result.add(enrollment);
+            }
+        }
+        return result;
+    }
+
     private String resolveSubjectCode(String subjectSectionCode) {
         if (subjectSectionRepository == null || normalize(subjectSectionCode) == null) {
             return null;

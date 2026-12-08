@@ -13,4 +13,6 @@ public interface StudentEnrollmentRepository {
     boolean existsByStudentAndSubjectCode(String studentDni, String subjectCode);
 
     boolean existsByStudentAndSubjectCodeAndStatus(String studentDni, String subjectCode, CourseStatus status);
+
+    List<StudentEnrollment> findBySubjectSectionCode(String subjectSectionCode);
 }
