@@ -99,6 +99,22 @@ public class StudentEnrollmentRepositoryImpl implements StudentEnrollmentReposit
         return result;
     }
 
+    @Override
+    public StudentEnrollment findByStudentDniAndSubjectSectionCode(String studentDni, String subjectSectionCode) {
+        String dniKey = normalize(studentDni);
+        String sectionKey = normalize(subjectSectionCode);
+        if (dniKey == null || sectionKey == null) {
+            return null;
+        }
+        for (StudentEnrollment enrollment : enrollments) {
+            if (dniKey.equals(normalize(enrollment.getStudentDni()))
+                    && sectionKey.equals(normalize(enrollment.getSubjectSectionCode()))) {
+                return enrollment;
+            }
+        }
+        return null;
+    }
+
     private String resolveSubjectCode(String subjectSectionCode) {
         if (subjectSectionRepository == null || normalize(subjectSectionCode) == null) {
             return null;
