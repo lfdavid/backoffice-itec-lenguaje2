@@ -10,13 +10,15 @@ public class MainMenuView {
     private final StudentView studentView;
     private final ProfessorView professorView;
     private final SubjectView subjectView;
+    private final EnrollmentView enrollmentView;
 
     public MainMenuView(AuthController authController, StudentView studentView, ProfessorView professorView,
-            SubjectView subjectView) {
+            SubjectView subjectView, EnrollmentView enrollmentView) {
         this.authController = authController;
         this.studentView = studentView;
         this.professorView = professorView;
         this.subjectView = subjectView;
+        this.enrollmentView = enrollmentView;
     }
 
     public void show(User user) {
@@ -68,9 +70,11 @@ public class MainMenuView {
                     subjectView.showMenu();
                     break;
                 case "4":
-                case "5":
                 case "6":
                     showComingSoon();
+                    break;
+                case "5":
+                    enrollmentView.showMenu();
                     break;
                 case "0":
                     confirmLogout();
