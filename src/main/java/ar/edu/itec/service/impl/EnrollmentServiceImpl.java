@@ -76,6 +76,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             return errors;
         }
 
+        if (enrollmentRepository.existsByStudentAndSubjectCodeAndStatus(dniKey, subject.getCode(), CourseStatus.APPROVED)) {
+            errors.add("El alumno ya tiene aprobada esta materia (no requiere nueva inscripción).");
+            return errors;
+        }
         if (enrollmentRepository.existsByStudentAndSubjectCode(dniKey, subject.getCode())) {
             errors.add("El alumno ya se encuentra inscripto en esta materia.");
             return errors;
