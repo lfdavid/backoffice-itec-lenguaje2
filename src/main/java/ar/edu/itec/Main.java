@@ -5,28 +5,35 @@ import ar.edu.itec.controller.ProfessorController;
 import ar.edu.itec.controller.StudentController;
 import ar.edu.itec.controller.SubjectController;
 import ar.edu.itec.model.entity.User;
+import ar.edu.itec.repository.AttendanceRepository;
+import ar.edu.itec.repository.ClassScheduleRepository;
 import ar.edu.itec.repository.ProfessorRepository;
 import ar.edu.itec.repository.StudentEnrollmentRepository;
 import ar.edu.itec.repository.StudentRepository;
 import ar.edu.itec.repository.SubjectRepository;
 import ar.edu.itec.repository.SubjectSectionRepository;
 import ar.edu.itec.repository.UserRepository;
+import ar.edu.itec.repository.impl.AttendanceRepositoryImpl;
+import ar.edu.itec.repository.impl.ClassScheduleRepositoryImpl;
 import ar.edu.itec.repository.impl.ProfessorRepositoryImpl;
 import ar.edu.itec.repository.impl.StudentEnrollmentRepositoryImpl;
 import ar.edu.itec.repository.impl.StudentRepositoryImpl;
 import ar.edu.itec.repository.impl.SubjectRepositoryImpl;
 import ar.edu.itec.repository.impl.SubjectSectionRepositoryImpl;
 import ar.edu.itec.repository.impl.UserRepositoryImpl;
+import ar.edu.itec.service.AttendanceService;
 import ar.edu.itec.service.AuthService;
 import ar.edu.itec.service.EnrollmentService;
 import ar.edu.itec.service.ProfessorService;
 import ar.edu.itec.service.StudentService;
 import ar.edu.itec.service.SubjectService;
+import ar.edu.itec.service.impl.AttendanceServiceImpl;
 import ar.edu.itec.service.impl.AuthServiceImpl;
 import ar.edu.itec.service.impl.EnrollmentServiceImpl;
 import ar.edu.itec.service.impl.ProfessorServiceImpl;
 import ar.edu.itec.service.impl.StudentServiceImpl;
 import ar.edu.itec.service.impl.SubjectServiceImpl;
+import ar.edu.itec.view.AttendanceView;
 import ar.edu.itec.view.AuthView;
 import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.EnrollmentView;
@@ -66,8 +73,15 @@ public class Main {
         ar.edu.itec.controller.EnrollmentController enrollmentController = new ar.edu.itec.controller.EnrollmentController(enrollmentService, studentService, subjectSectionRepository);
         EnrollmentView enrollmentView = new EnrollmentView(enrollmentController, subjectController);
 
+        ClassScheduleRepository classScheduleRepository = new ClassScheduleRepositoryImpl();
+        AttendanceRepository attendanceRepository = new AttendanceRepositoryImpl();
+        AttendanceService attendanceService = new AttendanceServiceImpl(attendanceRepository, studentEnrollmentRepository,
+                subjectSectionRepository, classScheduleRepository, subjectRepository, professorRepository);
+        ar.edu.itec.controller.AttendanceController attendanceController = new ar.edu.itec.controller.AttendanceController(attendanceService);
+        AttendanceView attendanceView = new AttendanceView(attendanceController, subjectController, studentController);
+
         AuthView authView = new AuthView();
-        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView, subjectView, enrollmentView);
+        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView, subjectView, enrollmentView, attendanceView);
 
         boolean running = true;
         while (running) {
