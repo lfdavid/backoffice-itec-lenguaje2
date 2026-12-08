@@ -589,7 +589,6 @@ public class ProfessorView {
         System.out.println("|     ASIGNAR PROFESOR A MATERIA         |");
         System.out.println("==========================================");
         System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
-        System.out.println("  Materias precargadas: Programación I, Base de Datos I, Matemática I, Sistemas Operativos (INACTIVA)");
     }
 
     private void printSubjectSheetHeader() {
