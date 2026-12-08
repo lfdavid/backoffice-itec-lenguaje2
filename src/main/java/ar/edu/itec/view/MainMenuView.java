@@ -12,15 +12,17 @@ public class MainMenuView {
     private final SubjectView subjectView;
     private final EnrollmentView enrollmentView;
     private final AttendanceView attendanceView;
+    private final GradeView gradeView;
 
     public MainMenuView(AuthController authController, StudentView studentView, ProfessorView professorView,
-            SubjectView subjectView, EnrollmentView enrollmentView, AttendanceView attendanceView) {
+            SubjectView subjectView, EnrollmentView enrollmentView, AttendanceView attendanceView, GradeView gradeView) {
         this.authController = authController;
         this.studentView = studentView;
         this.professorView = professorView;
         this.subjectView = subjectView;
         this.enrollmentView = enrollmentView;
         this.attendanceView = attendanceView;
+        this.gradeView = gradeView;
     }
 
     public void show(User user) {
@@ -95,6 +97,7 @@ public class MainMenuView {
             printUserLine(user);
             System.out.println("------------------------------------------");
             System.out.println("  1. Registrar asistencia");
+            System.out.println("  2. Registrar calificación");
             System.out.println("------------------------------------------");
             System.out.println("  0. Cerrar sesión");
             System.out.println("==========================================");
@@ -103,6 +106,9 @@ public class MainMenuView {
             switch (option) {
                 case "1":
                     attendanceView.showRegisterAttendance(user);
+                    break;
+                case "2":
+                    gradeView.showRegisterGrade(user);
                     break;
                 case "0":
                     confirmLogout();
