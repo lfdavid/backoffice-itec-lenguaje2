@@ -68,6 +68,13 @@ public class GradeView {
         System.out.println();
         if (errors.isEmpty()) {
             System.out.println("  Calificación registrada correctamente.");
+            if (type == EvaluationType.FINAL) {
+                if (value != null && value.intValue() >= 6) {
+                    System.out.println("  Resultado final: APROBADO (la inscripción pasa a estado APPROVED).");
+                } else {
+                    System.out.println("  Resultado final: NO APROBADO (la inscripción mantiene su condición actual).");
+                }
+            }
         } else {
             System.out.println("  No se pudo registrar la calificación:");
             for (String error : errors) {

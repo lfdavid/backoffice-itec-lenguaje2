@@ -30,7 +30,9 @@ public class EnrollmentView {
             System.out.println("|       GESTIÓN DE INSCRIPCIONES         |");
             System.out.println("==========================================");
             System.out.println("  1. Inscribir alumno a comisión");
-            System.out.println("  2. Actualizar condición de cursada");
+            System.out.println("  2. Listar comisiones");
+            System.out.println("  3. Listar inscripciones");
+            System.out.println("  4. Actualizar condición de cursada");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -41,6 +43,12 @@ public class EnrollmentView {
                     enrollStudent();
                     break;
                 case "2":
+                    showListSections();
+                    break;
+                case "3":
+                    showListEnrollments();
+                    break;
+                case "4":
                     showUpdateCourseStatus();
                     break;
                 case "0":
@@ -210,6 +218,66 @@ public class EnrollmentView {
         System.out.println("  [ERROR] " + message);
         ConsoleInput.readLine("  Presione Enter para reintentar...");
         System.out.println();
+    }
+
+    private void showListSections() {
+        ConsoleInput.clearScreen();
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|           LISTADO DE COMISIONES        |");
+        System.out.println("==========================================");
+
+        List<SubjectSection> sections = enrollmentController.findAllSections();
+        if (sections == null || sections.isEmpty()) {
+            System.out.println("  (no hay comisiones registradas)");
+            ConsoleInput.pause();
+            return;
+        }
+
+        for (SubjectSection section : sections) {
+            Subject subject = subjectController.findByCode(section.getSubjectCode());
+            String subjectLabel = subject == null
+                    ? section.getSubjectCode()
+                    : subject.getCode() + " - " + subject.getName();
+            System.out.println("  - Comisión: " + section.getCode());
+            System.out.println("    Materia: " + subjectLabel);
+            System.out.println("    Estado: " + (section.isActive() ? "ACTIVA" : "INACTIVA"));
+            System.out.println();
+        }
+        ConsoleInput.pause();
+    }
+
+    private void showListEnrollments() {
+        ConsoleInput.clearScreen();
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|          LISTADO DE INSCRIPCIONES      |");
+        System.out.println("==========================================");
+
+        List<StudentEnrollment> enrollments = enrollmentController.listEnrollments();
+        if (enrollments == null || enrollments.isEmpty()) {
+            System.out.println("  (no hay inscripciones registradas)");
+            ConsoleInput.pause();
+            return;
+        }
+
+        for (StudentEnrollment enrollment : enrollments) {
+            Student student = enrollmentController.findStudentByDni(enrollment.getStudentDni());
+            SubjectSection section = findSectionByCode(enrollment.getSubjectSectionCode());
+            Subject subject = section == null ? null : subjectController.findByCode(section.getSubjectCode());
+            String studentLabel = enrollment.getStudentDni();
+            if (student != null) {
+                studentLabel = student.getDni() + " - " + student.getName() + " " + student.getSurname();
+            }
+            String sectionLabel = section == null ? enrollment.getSubjectSectionCode() : section.getCode();
+            String subjectLabel = subject == null ? "" : " | Materia: " + subject.getCode() + " - " + subject.getName();
+            System.out.println("  - Alumno: " + studentLabel);
+            System.out.println("    Comisión: " + sectionLabel + subjectLabel);
+            System.out.println("    Estado: " + formatStatus(enrollment.getCourseStatus()));
+            System.out.println("    Nota final: " + (enrollment.getFinalGrade() == null || enrollment.getFinalGrade().trim().isEmpty() ? "-" : enrollment.getFinalGrade()));
+            System.out.println();
+        }
+        ConsoleInput.pause();
     }
 
     private void showUpdateCourseStatus() {
