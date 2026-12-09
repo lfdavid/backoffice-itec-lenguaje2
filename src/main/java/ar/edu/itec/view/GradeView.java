@@ -172,20 +172,20 @@ public class GradeView {
 
     private Integer askGradeValue() {
         while (true) {
-            String input = ConsoleInput.readLine("  Nota (0 a 10, entero): ").trim();
+            String input = ConsoleInput.readLine("  Nota (1 a 10, entero): ").trim();
             if (isCancel(input)) {
                 showCancelMessage();
                 return null;
             }
             try {
                 int value = Integer.parseInt(input);
-                if (value < 0 || value > 10) {
-                    showInputError("La nota debe ser un número entero entre 0 y 10.");
+                if (value < 1 || value > 10) {
+                    showInputError("La nota debe ser un número entero entre 1 y 10.");
                     continue;
                 }
                 return Integer.valueOf(value);
             } catch (NumberFormatException e) {
-                showInputError("La nota debe ser un número entero entre 0 y 10.");
+                showInputError("La nota debe ser un número entero entre 1 y 10.");
             }
         }
     }

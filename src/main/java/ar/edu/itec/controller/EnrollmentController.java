@@ -3,10 +3,12 @@ package ar.edu.itec.controller;
 import java.util.List;
 
 import ar.edu.itec.model.entity.Student;
+import ar.edu.itec.model.entity.StudentEnrollment;
 import ar.edu.itec.model.entity.SubjectSection;
+import ar.edu.itec.model.enums.CourseStatus;
+import ar.edu.itec.repository.SubjectSectionRepository;
 import ar.edu.itec.service.EnrollmentService;
 import ar.edu.itec.service.StudentService;
-import ar.edu.itec.repository.SubjectSectionRepository;
 
 public class EnrollmentController {
 
@@ -23,6 +25,14 @@ public class EnrollmentController {
 
     public List<String> enrollStudentInSection(String studentDni, String subjectSectionCode) {
         return enrollmentService.enrollStudentInSection(studentDni, subjectSectionCode);
+    }
+
+    public List<String> updateCourseStatus(String studentDni, String subjectSectionCode, CourseStatus newStatus) {
+        return enrollmentService.updateCourseStatus(studentDni, subjectSectionCode, newStatus);
+    }
+
+    public List<StudentEnrollment> listEnrollments() {
+        return enrollmentService.listEnrollments();
     }
 
     public Student findStudentByDni(String dni) {

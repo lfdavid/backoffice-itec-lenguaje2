@@ -6,8 +6,10 @@ import java.util.List;
 import ar.edu.itec.controller.EnrollmentController;
 import ar.edu.itec.controller.SubjectController;
 import ar.edu.itec.model.entity.Student;
+import ar.edu.itec.model.entity.StudentEnrollment;
 import ar.edu.itec.model.entity.Subject;
 import ar.edu.itec.model.entity.SubjectSection;
+import ar.edu.itec.model.enums.CourseStatus;
 
 public class EnrollmentView {
 
@@ -28,6 +30,7 @@ public class EnrollmentView {
             System.out.println("|       GESTIÓN DE INSCRIPCIONES         |");
             System.out.println("==========================================");
             System.out.println("  1. Inscribir alumno a comisión");
+            System.out.println("  2. Actualizar condición de cursada");
             System.out.println("------------------------------------------");
             System.out.println("  0. Volver");
             System.out.println("==========================================");
@@ -36,6 +39,9 @@ public class EnrollmentView {
             switch (option) {
                 case "1":
                     enrollStudent();
+                    break;
+                case "2":
+                    showUpdateCourseStatus();
                     break;
                 case "0":
                     break;
@@ -204,6 +210,147 @@ public class EnrollmentView {
         System.out.println("  [ERROR] " + message);
         ConsoleInput.readLine("  Presione Enter para reintentar...");
         System.out.println();
+    }
+
+    private void showUpdateCourseStatus() {
+        ConsoleInput.clearScreen();
+        System.out.println("==========================================");
+        System.out.println("|         BACKOFFICE ITEC N°1            |");
+        System.out.println("|    ACTUALIZAR CONDICIÓN DE CURSADA     |");
+        System.out.println("==========================================");
+        System.out.println("  (Ingrese 0 en cualquier campo para cancelar)");
+
+        List<StudentEnrollment> allEnrollments = enrollmentController.listEnrollments();
+        List<StudentEnrollment> enrollments = new ArrayList<StudentEnrollment>();
+        if (allEnrollments != null) {
+            for (StudentEnrollment enrollment : allEnrollments) {
+                if (enrollment != null && enrollment.getCourseStatus() != CourseStatus.APPROVED) {
+                    enrollments.add(enrollment);
+                }
+            }
+        }
+        if (enrollments.isEmpty()) {
+            System.out.println();
+            System.out.println("  [ERROR] No hay inscripciones disponibles para actualizar.");
+            ConsoleInput.pause();
+            return;
+        }
+
+        System.out.println();
+        System.out.println("  Seleccione la inscripción:");
+        System.out.println("  ----------------------------------------");
+        for (int i = 0; i < enrollments.size(); i++) {
+            StudentEnrollment enrollment = enrollments.get(i);
+            Student student = enrollmentController.findStudentByDni(enrollment.getStudentDni());
+            SubjectSection section = findSectionByCode(enrollment.getSubjectSectionCode());
+            Subject subject = section == null ? null : subjectController.findByCode(section.getSubjectCode());
+            String studentLabel = enrollment.getStudentDni();
+            if (student != null) {
+                studentLabel = student.getDni() + " - " + student.getName() + " " + student.getSurname();
+            }
+            String subjectLabel = section == null ? enrollment.getSubjectSectionCode() : section.getCode();
+            if (subject != null) {
+                subjectLabel = section.getCode() + " (" + subject.getCode() + " - " + subject.getName() + ")";
+            }
+            System.out.println("  " + (i + 1) + ". " + studentLabel);
+            System.out.println("     Comisión: " + subjectLabel + " | Estado: " + formatStatus(enrollment.getCourseStatus()));
+            System.out.println();
+        }
+        System.out.println("  0. Cancelar");
+
+        StudentEnrollment selected;
+        while (true) {
+            String input = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+            if (isCancel(input)) {
+                showCancelMessage();
+                return;
+            }
+            int index = parseIndex(input, enrollments.size());
+            if (index == -1) {
+                showInputError("Opción inválida. Ingrese un número de la lista.");
+                continue;
+            }
+            selected = enrollments.get(index);
+            break;
+        }
+
+        CourseStatus newStatus = selectCourseStatus();
+        if (newStatus == null) {
+            return;
+        }
+
+        String confirmation = ConsoleInput.readLine("  ¿Confirmar cambio de condición a " + formatStatus(newStatus) + "? (S/N): ").trim();
+        if (!isConfirmed(confirmation)) {
+            showCancelMessage();
+            return;
+        }
+
+        List<String> errors = enrollmentController.updateCourseStatus(selected.getStudentDni(), selected.getSubjectSectionCode(), newStatus);
+        System.out.println();
+        if (errors.isEmpty()) {
+            System.out.println("  Condición de cursada actualizada correctamente.");
+        } else {
+            System.out.println("  No se pudo actualizar la condición de cursada:");
+            for (String error : errors) {
+                System.out.println("  - " + error);
+            }
+        }
+        ConsoleInput.pause();
+    }
+
+    private CourseStatus selectCourseStatus() {
+        System.out.println();
+        System.out.println("  Seleccione la nueva condición:");
+        System.out.println("  1. REGULAR");
+        System.out.println("  2. NON_REGULAR (Libre)");
+        System.out.println("  0. Cancelar");
+        while (true) {
+            String input = ConsoleInput.readLine("  Seleccione una opción: ").trim();
+            if (isCancel(input)) {
+                showCancelMessage();
+                return null;
+            }
+            if ("1".equals(input)) {
+                return CourseStatus.REGULAR;
+            }
+            if ("2".equals(input)) {
+                return CourseStatus.NON_REGULAR;
+            }
+            showInputError("Opción inválida. Seleccione 1 (REGULAR) o 2 (NON_REGULAR).");
+        }
+    }
+
+    private SubjectSection findSectionByCode(String sectionCode) {
+        List<SubjectSection> sections = enrollmentController.findAllSections();
+        if (sections == null || sectionCode == null) {
+            return null;
+        }
+        String wanted = sectionCode.trim();
+        for (SubjectSection section : sections) {
+            if (section.getCode() != null && section.getCode().equalsIgnoreCase(wanted)) {
+                return section;
+            }
+        }
+        return null;
+    }
+
+    private String formatStatus(CourseStatus status) {
+        if (status == null) {
+            return "";
+        }
+        return status.name();
+    }
+
+    private int parseIndex(String input, int size) {
+        try {
+            int value = Integer.parseInt(input);
+            if (value < 1 || value > size) {
+                return -1;
+            }
+            return value - 1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private void showCancelMessage() {

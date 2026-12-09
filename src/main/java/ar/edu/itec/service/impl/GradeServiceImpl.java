@@ -108,8 +108,8 @@ public class GradeServiceImpl implements GradeService {
             errors.add("Tipo de evaluación inválido.");
             return errors;
         }
-        if (value == null || value.intValue() < 0 || value.intValue() > 10) {
-            errors.add("La nota debe ser un número entero entre 0 y 10.");
+        if (value == null || value.intValue() < 1 || value.intValue() > 10) {
+            errors.add("La nota debe ser un número entero entre 1 y 10.");
             return errors;
         }
 
