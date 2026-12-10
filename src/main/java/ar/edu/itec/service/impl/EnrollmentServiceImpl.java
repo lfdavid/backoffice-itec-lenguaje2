@@ -120,6 +120,51 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         return subject.getCode() + " - " + subject.getName();
     }
 
+    @Override
+    public List<StudentEnrollment> listEnrollments() {
+        return enrollmentRepository.findAll();
+    }
+
+    @Override
+    public List<String> updateCourseStatus(String studentDni, String subjectSectionCode, CourseStatus newStatus) {
+        List<String> errors = new ArrayList<String>();
+        String dniKey = normalize(studentDni);
+        String sectionKey = normalize(subjectSectionCode);
+        if (dniKey == null) {
+            errors.add("DNI de alumno es obligatorio.");
+            return errors;
+        }
+        if (sectionKey == null) {
+            errors.add("La comisión es obligatoria.");
+            return errors;
+        }
+        if (newStatus == null) {
+            errors.add("El estado es obligatorio.");
+            return errors;
+        }
+        if (newStatus != CourseStatus.REGULAR && newStatus != CourseStatus.NON_REGULAR) {
+            errors.add("Estado inválido. Solo se permite REGULAR o NON_REGULAR.");
+            return errors;
+        }
+
+        StudentEnrollment enrollment = enrollmentRepository.findByStudentDniAndSubjectSectionCode(dniKey, sectionKey);
+        if (enrollment == null) {
+            errors.add("Inscripción no encontrada");
+            return errors;
+        }
+        if (enrollment.getCourseStatus() == CourseStatus.APPROVED) {
+            errors.add("No se puede cambiar la condición de una inscripción APROBADA.");
+            return errors;
+        }
+        if (enrollment.getCourseStatus() == newStatus) {
+            errors.add("La inscripción ya tiene ese estado.");
+            return errors;
+        }
+
+        enrollment.setCourseStatus(newStatus);
+        return errors;
+    }
+
     private String normalize(String value) {
         if (value == null) {
             return null;

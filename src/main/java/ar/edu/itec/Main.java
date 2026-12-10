@@ -7,6 +7,7 @@ import ar.edu.itec.controller.SubjectController;
 import ar.edu.itec.model.entity.User;
 import ar.edu.itec.repository.AttendanceRepository;
 import ar.edu.itec.repository.ClassScheduleRepository;
+import ar.edu.itec.repository.GradeRepository;
 import ar.edu.itec.repository.ProfessorRepository;
 import ar.edu.itec.repository.StudentEnrollmentRepository;
 import ar.edu.itec.repository.StudentRepository;
@@ -15,6 +16,7 @@ import ar.edu.itec.repository.SubjectSectionRepository;
 import ar.edu.itec.repository.UserRepository;
 import ar.edu.itec.repository.impl.AttendanceRepositoryImpl;
 import ar.edu.itec.repository.impl.ClassScheduleRepositoryImpl;
+import ar.edu.itec.repository.impl.GradeRepositoryImpl;
 import ar.edu.itec.repository.impl.ProfessorRepositoryImpl;
 import ar.edu.itec.repository.impl.StudentEnrollmentRepositoryImpl;
 import ar.edu.itec.repository.impl.StudentRepositoryImpl;
@@ -24,17 +26,20 @@ import ar.edu.itec.repository.impl.UserRepositoryImpl;
 import ar.edu.itec.service.AttendanceService;
 import ar.edu.itec.service.AuthService;
 import ar.edu.itec.service.EnrollmentService;
+import ar.edu.itec.service.GradeService;
 import ar.edu.itec.service.ProfessorService;
 import ar.edu.itec.service.StudentService;
 import ar.edu.itec.service.SubjectService;
 import ar.edu.itec.service.impl.AttendanceServiceImpl;
 import ar.edu.itec.service.impl.AuthServiceImpl;
 import ar.edu.itec.service.impl.EnrollmentServiceImpl;
+import ar.edu.itec.service.impl.GradeServiceImpl;
 import ar.edu.itec.service.impl.ProfessorServiceImpl;
 import ar.edu.itec.service.impl.StudentServiceImpl;
 import ar.edu.itec.service.impl.SubjectServiceImpl;
 import ar.edu.itec.view.AttendanceView;
 import ar.edu.itec.view.AuthView;
+import ar.edu.itec.view.GradeView;
 import ar.edu.itec.view.ConsoleInput;
 import ar.edu.itec.view.EnrollmentView;
 import ar.edu.itec.view.MainMenuView;
@@ -80,8 +85,14 @@ public class Main {
         ar.edu.itec.controller.AttendanceController attendanceController = new ar.edu.itec.controller.AttendanceController(attendanceService);
         AttendanceView attendanceView = new AttendanceView(attendanceController, subjectController, studentController);
 
+        GradeRepository gradeRepository = new GradeRepositoryImpl();
+        GradeService gradeService = new GradeServiceImpl(gradeRepository, studentEnrollmentRepository,
+                subjectSectionRepository, subjectRepository, professorRepository);
+        ar.edu.itec.controller.GradeController gradeController = new ar.edu.itec.controller.GradeController(gradeService);
+        GradeView gradeView = new GradeView(gradeController, subjectController, studentController);
+
         AuthView authView = new AuthView();
-        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView, subjectView, enrollmentView, attendanceView);
+        MainMenuView mainMenuView = new MainMenuView(authController, studentView, professorView, subjectView, enrollmentView, attendanceView, gradeView);
 
         boolean running = true;
         while (running) {

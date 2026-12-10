@@ -27,7 +27,9 @@ public class StudentEnrollmentRepositoryImpl implements StudentEnrollmentReposit
         if (!enrollments.isEmpty()) {
             return;
         }
-        save(new StudentEnrollment("40000001", "LENG1-1A", CourseStatus.APPROVED));
+        StudentEnrollment davidLeng1 = new StudentEnrollment("40000001", "LENG1-1A", CourseStatus.APPROVED);
+        davidLeng1.setFinalGrade("10");
+        save(davidLeng1);
     }
 
     @Override
@@ -97,6 +99,22 @@ public class StudentEnrollmentRepositoryImpl implements StudentEnrollmentReposit
             }
         }
         return result;
+    }
+
+    @Override
+    public StudentEnrollment findByStudentDniAndSubjectSectionCode(String studentDni, String subjectSectionCode) {
+        String dniKey = normalize(studentDni);
+        String sectionKey = normalize(subjectSectionCode);
+        if (dniKey == null || sectionKey == null) {
+            return null;
+        }
+        for (StudentEnrollment enrollment : enrollments) {
+            if (dniKey.equals(normalize(enrollment.getStudentDni()))
+                    && sectionKey.equals(normalize(enrollment.getSubjectSectionCode()))) {
+                return enrollment;
+            }
+        }
+        return null;
     }
 
     private String resolveSubjectCode(String subjectSectionCode) {
