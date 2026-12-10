@@ -27,7 +27,9 @@ public class StudentEnrollmentRepositoryImpl implements StudentEnrollmentReposit
         if (!enrollments.isEmpty()) {
             return;
         }
-        save(new StudentEnrollment("40000001", "LENG1-1A", CourseStatus.APPROVED));
+        StudentEnrollment davidLeng1 = new StudentEnrollment("40000001", "LENG1-1A", CourseStatus.APPROVED);
+        davidLeng1.setFinalGrade("10");
+        save(davidLeng1);
     }
 
     @Override
