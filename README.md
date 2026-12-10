@@ -1,130 +1,83 @@
 # Backoffice ITEC N°1
 
-Sistema de **backoffice académico por consola** para ITEC N°1. Permite gestionar usuarios, alumnos, profesores, materias, inscripciones, asistencias y calificaciones en un flujo de escritorio simple.
+Sistema de **gestión académica por consola** desarrollado en Java puro para el ITEC N°1. Permite administrar alumnos, docentes, materias, inscripciones, asistencias y calificaciones con control de acceso por roles y persistencia en memoria.
 
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?logo=apachemaven&logoColor=white)
 ![Interfaz](https://img.shields.io/badge/Interfaz-Consola-2E7D32)
 ![Persistencia](https://img.shields.io/badge/Persistencia-En%20memoria-546E7A)
 
-## Características principales
+## Funcionalidades por rol
 
-- **Autenticación por rol:** inicio de sesión con usuario y contraseña; menú según rol (`ADMIN`, `PROFESSOR`, `STUDENT`).
-- **Gestión de alumnos (ADMIN):** alta, consulta, modificación y baja lógica (DNI único).
-- **Gestión de profesores (ADMIN):** alta, consulta, modificación, baja/reactivación lógica y asignación de profesor a materia.
-- **Gestión de materias (ADMIN):** alta, consulta, listado, modificación, baja lógica y definición de correlativas.
-- **Gestión de inscripciones (ADMIN):** inscripción por comisión, listado de comisiones, listado de inscripciones y actualización manual de condición (`REGULAR` / `NON_REGULAR`).
-- **Registro de asistencia (DOCENTE):** carga de asistencia por comisión/clase definida y fecha para alumnos inscriptos (con validación de asignación docente-materia).
-- **Registro de calificaciones (DOCENTE):** carga de notas parciales (`MIDTERM`) y finales (`FINAL`) con validación de reglas de negocio.
-- **Opciones en evolución:** “Gestión de Carreras”, “Gestión de Comisiones” y acciones del menú Alumno se muestran como *próximamente*.
+* **Administrador (`ADMIN`):**
+  * **Alumnos y Docentes:** alta, consulta, modificación, baja/reactivación lógica (DNI único) y asignación docente-materia.
+  * **Materias:** ABM completo y configuración de correlativas.
+  * **Inscripciones:** inscripción por comisión (valida estado activo, duplicados y correlativas aprobadas) y cambio de condición (`REGULAR` / `NON_REGULAR`).
+* **Docente (`PROFESSOR`):**
+  * **Asistencia:** registro por fecha y comisión (restringido a materias asignadas al docente).
+  * **Calificaciones:** carga de parciales (`MIDTERM`) y finales (`FINAL`) en escala `1–10`. Exige condición `REGULAR` y correlativas aprobadas para rendir final (aprueba con `>= 6`).
+* **Alumno (`STUDENT`):** acceso al menú con vistas de consulta proyectadas para próximas iteraciones.
 
-## Stack y requisitos
+> **Nota:** Algunas opciones del menú (*Gestión de Carreras*, *Gestión de Comisiones* y acciones de *Alumno*) figuran como *próximamente*.
+
+## Stack y arquitectura
 
 | Componente | Detalle |
-|---|---|
-| **Lenguaje** | Java 17 (`maven.compiler.release=17`) |
-| **Build** | Maven (incluye Maven Wrapper: `mvnw` / `mvnw.cmd`) |
-| **Dependencias** | JUnit Jupiter 5.11.0 (scope test) |
-| **Persistencia** | En memoria (sin base de datos; los datos se reinician al cerrar la app) |
-| **Interfaz** | Consola (CLI) |
+| :--- | :--- |
+| **Lenguaje y Build** | Java 17 + Maven Wrapper (`./mvnw` / `mvnw.cmd`) |
+| **Testing** | JUnit Jupiter 5.11.0 |
+| **Arquitectura** | Capas (`View` → `Controller` → `Service` → `Repository`) con inyección manual |
+| **Persistencia** | En memoria con datos precargados (*seeds*); se reinicia al cerrar la ejecución |
 
-**Requisito previo:** tener instalado un **JDK 17** y acceso a terminal.
-
-## Estructura del proyecto
+<details>
+<summary><strong>Ver estructura del proyecto y diagrama de clases</strong></summary>
 
 ```text
-.
-├── pom.xml
-├── mvnw / mvnw.cmd
-├── README.md
-├── LICENSE
 ├── Diagrama de Clases-Backoffice-ITEC.drawio.png
 └── src/
     ├── main/java/ar/edu/itec/
-    │   ├── Main.java                  # Punto de entrada y cableado manual
-    │   ├── controller/                # Controladores (orquestación)
-    │   ├── model/
-    │   │   ├── entity/                # Entidades del dominio
-    │   │   └── enums/                 # Enums (Role, CourseStatus, etc.)
-    │   ├── repository/
-    │   │   ├── *Repository.java       # Contratos de repositorio
-    │   │   └── impl/                  # Implementaciones en memoria + seeds
-    │   ├── service/
-    │   │   ├── *Service.java          # Contratos de servicio
-    │   │   └── impl/                  # Reglas de negocio
-    │   └── view/                      # Vistas de consola (menús/flujos)
+    │   ├── Main.java            # Punto de entrada e inyección de dependencias
+    │   ├── controller/          # Orquestación entre vistas y servicios
+    │   ├── model/               # Entidades y enums (Role, CourseStatus, etc.)
+    │   ├── repository/          # Contratos e implementaciones en memoria + seeds
+    │   ├── service/             # Contratos e implementación de reglas de negocio
+    │   └── view/                # Interfaz y menús por consola
     └── test/java/ar/edu/itec/
         └── AppTest.java
 ```
 
+![Diagrama de Clases](Diagrama%20de%20Clases-Backoffice-ITEC.drawio.png)
+
+</details>
+
 ## Instalación y ejecución
 
-1. **Clonar el repositorio**
-   ```bash
-   git clone <url-del-repositorio>
-   cd backoffice-itec-lenguaje2
-   ```
-
-2. **Compilar**
-   ```bash
-   ./mvnw -q -DskipTests clean compile
-   ```
-
-3. **Ejecutar en consola**
-   ```bash
-   ./mvnw -q exec:java
-   ```
-
-### Comandos útiles
+Requiere **JDK 17** instalado. En Windows reemplazá `./mvnw` por `mvnw.cmd`.
 
 ```bash
-# Ejecutar tests
-./mvnw test
+# 1. Clonar el repositorio
+git clone https://github.com/d4vid26/backoffice-itec-lenguaje2.git
+cd backoffice-itec-lenguaje2
 
-# Generar JAR ejecutable
-./mvnw clean package
-
-# Ejecutar el JAR generado
-java -jar target/backoffice.jar
+# 2. Ejecutar directamente en consola
+./mvnw -q exec:java
 ```
 
-> En Windows, usar `mvnw.cmd` en lugar de `./mvnw`.
+**Otros comandos útiles:**
 
-## Uso / Ejemplos
+```bash
+./mvnw test                                              # Correr suite de tests
+./mvnw clean package && java -jar target/backoffice.jar  # Empaquetar y ejecutar JAR
+```
 
-Al iniciar la app se muestra el menú de login (`Iniciar sesion` / `Salir del sistema`). La contraseña se ingresa en consola.
+## Usuarios de prueba
 
-### Usuarios de prueba (seed en memoria)
+El sistema inicia con datos cargados en memoria siguiendo el patrón `contraseña = usuario + 123`:
 
-La convención de prueba es: **usuario** = nombre en minúsculas, **contraseña** = `nombre + 123`.
+| Rol | Usuario | Contraseña | Acceso |
+| :--- | :--- | :--- | :--- |
+| **ADMIN** | `adriana` | `adriana123` | Gestión completa del sistema |
+| **PROFESSOR** | `damian` | `damian123` | Carga de asistencia y notas en sus materias |
+| **STUDENT** | `david` | `david123` | Menú de alumno (en desarrollo) |
 
-| Rol | Usuario | Contraseña | Nombre |
-|---|---|---|---|
-| **ADMIN** | `adriana` | `adriana123` | Adriana Pintos |
-| **PROFESSOR** | `damian` | `damian123` | Damian Betancur |
-| **PROFESSOR** | `ricardo` | `ricardo123` | Ricardo Piriz |
-| **PROFESSOR** | `jose` | `jose123` | Jose Benitez |
-| **STUDENT** | `david` | `david123` | David Lopez |
-| **STUDENT** | `agustin` | `agustin123` | Agustin Galeano |
-| **STUDENT** | `lucas` | `lucas123` | Lucas Prado |
-| **STUDENT** | `ezequiel` | `ezequiel123` | Ezequiel Fontana |
-
-> También existe un usuario `inactivo` (sin acceso) para validar el caso de usuario inactivo.
-
-### Flujos principales
-
-- **ADMIN:** gestionar alumnos/profesores/materias, inscribir alumnos en comisiones, listar comisiones/inscripciones y actualizar condición de cursada.
-- **DOCENTE:** registrar asistencia por comisión/fecha y registrar calificaciones (parcial o final).
-- **STUDENT:** menú disponible con opciones marcadas como próximas.
-
-### Reglas de negocio destacadas
-
-- **Inscripción:** valida alumno/comisión/materia activos, duplicados y correlativas aprobadas.
-- **Asistencia:** el docente solo puede registrar asistencia en materias/comisiones asignadas.
-- **Calificaciones:** nota entera de `1` a `10`; la nota final solo se registra si el alumno está `REGULAR` y cumple correlativas (si aplica); nota final `>= 6` aprueba.
-
-## Estado / Próximos pasos
-
-- **Estado:** proyecto académico/funcional en evolución (consola, Java puro, sin BD).
-- **Pendientes visibles en el menú:** gestión de carreras, gestión de comisiones y funcionalidades del perfil alumno.
-- **Nota:** al usar persistencia en memoria, los datos precargados y los cambios se pierden al finalizar la ejecución.
+> Existen además otros docentes, alumnos y un usuario `inactivo` precargados para pruebas de validación.
